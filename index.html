@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Quick math trainer</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#131619">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Quick math">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>@font-face{font-family:Manrope;font-style:normal;font-weight:400 800;font-display:swap;src:url(manrope.woff2) format("woff2")}</style>
+<style>
+:root{color-scheme:dark;--bg:#131619;--s1:#1c2025;--s2:#252a31;--s3:#2f353d;--line:#343b44;--ink:#eceff2;--ink2:#a9b1bb;--ink3:#7d8692;--acc:#ff7a59;--acc2:#ffa58c;--ok:#4cc9a8;--bad:#ff6b7f;--warn:#f2c14e}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden;font-variant-numeric:tabular-nums}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc2);outline-offset:2px}
+#app{height:100%;display:flex;flex-direction:column;max-width:560px;margin:0 auto;padding:max(12px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+.view{display:none;flex:1;flex-direction:column;min-height:0}
+.view.on{display:flex}
+.scrollv{overflow-y:auto;flex:1;min-height:0;margin:0 -4px;padding:0 4px 8px}
+h1{font-size:clamp(30px,8vw,40px);line-height:1.05;margin:6px 0 4px;font-weight:800;letter-spacing:-.02em}
+h2{font-size:20px;margin:22px 0 10px;font-weight:700}
+p{margin:0}
+.muted{color:var(--ink2)}
+.small{font-size:13px;color:var(--ink3)}
+.top{display:flex;align-items:center;gap:10px;min-height:44px}
+.top .sp{flex:1}
+.ib{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:var(--s1);font-size:20px}
+.ib svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+/* home */
+.hero{background:var(--acc);color:#1b0f0b;border-radius:22px;padding:22px 20px;margin:14px 0 12px;position:relative;overflow:hidden}
+.hero .big{font-size:clamp(46px,15vw,64px);font-weight:800;line-height:1;letter-spacing:-.03em}
+.hero .lbl{font-weight:700;font-size:15px;opacity:.8}
+.hero .row{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+.chip{height:44px;padding:0 16px;border-radius:999px;background:rgba(27,15,11,.12);font-weight:700}
+.chip.sel{background:#1b0f0b;color:var(--acc)}
+.go{height:56px;width:100%;margin-top:14px;border-radius:16px;background:#1b0f0b;color:#fff;font-weight:800;font-size:18px}
+.hero .deco{position:absolute;right:-10px;top:-8px;font-size:120px;font-weight:800;opacity:.13;line-height:1;pointer-events:none}
+.stats3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.stat{background:var(--s1);border-radius:16px;padding:12px}
+.stat b{display:block;font-size:24px;font-weight:800;line-height:1.1}
+.stat span{font-size:13px;color:var(--ink2)}
+.modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}
+.mode{background:var(--s1);border-radius:16px;padding:14px;text-align:left;min-height:88px;display:flex;flex-direction:column;gap:2px}
+.mode b{font-size:16px}
+.mode span{font-size:13px;color:var(--ink2);line-height:1.35}
+.mode.hl{background:var(--s2);box-shadow:inset 0 0 0 1.5px var(--acc)}
+/* skills list */
+.sk{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;background:var(--s1);border-radius:14px;padding:12px 14px;margin-bottom:8px;width:100%;text-align:left}
+.sk .nm{font-weight:700}
+.sk .he{color:var(--ink3);font-size:13px;margin-inline-start:6px}
+.sk .lv{font-weight:800;font-size:18px;text-align:right}
+.bar{grid-column:1/-1;height:6px;border-radius:6px;background:var(--s3);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--acc);border-radius:6px}
+.sk .meta{grid-column:1/-1;font-size:13px;color:var(--ink2)}
+.sk.off{opacity:.45}
+.tog{width:44px;height:28px;border-radius:999px;background:var(--s3);position:relative;flex:none}
+.tog::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:var(--ink2);transition:left .15s}
+.tog.on{background:var(--acc)}
+.tog.on::after{left:19px;background:#1b0f0b}
+.skrow{display:flex;gap:8px;align-items:stretch;margin-bottom:8px}
+.skrow .sk{margin:0;flex:1}
+.skrow .side{display:flex;flex-direction:column;gap:6px;justify-content:center;align-items:center;background:var(--s1);border-radius:14px;padding:8px;width:64px}
+/* play */
+.hud{display:flex;align-items:center;gap:8px;min-height:44px}
+.clock{font-weight:800;font-size:20px;flex:1;text-align:center}
+.score{font-weight:700;color:var(--ink2);min-width:64px;text-align:right}
+.tag{display:flex;justify-content:center;gap:8px;margin-top:6px;font-size:13px;color:var(--ink2)}
+.tag b{color:var(--ink);font-weight:700}
+.tbar{height:4px;background:var(--s2);border-radius:4px;margin-top:8px;overflow:hidden}
+.tbar i{display:block;height:100%;width:0;background:var(--ink3);border-radius:4px}
+.tbar i.late{background:var(--warn)}
+.stage{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;min-height:0;padding:8px 0;text-align:center}
+.prompt{font-size:15px;color:var(--ink2);margin-bottom:10px;font-weight:600}
+.q{font-size:clamp(30px,9.5vw,50px);font-weight:700;line-height:1.25;letter-spacing:-.01em;max-width:100%;overflow-wrap:anywhere}
+.q.long{font-size:clamp(22px,6.6vw,34px)}
+.ansbox{margin-top:18px;min-height:64px;min-width:60%;max-width:100%;padding:8px 18px;border-radius:16px;background:var(--s1);font-size:clamp(30px,9vw,44px);font-weight:800;display:flex;align-items:center;justify-content:center;gap:2px;box-shadow:inset 0 0 0 2px var(--line)}
+.ansbox .cur{width:3px;height:1em;background:var(--acc);animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.ansbox.ok{box-shadow:inset 0 0 0 3px var(--ok);color:var(--ok)}
+.ansbox.bad{box-shadow:inset 0 0 0 3px var(--bad);color:var(--bad)}
+.ansbox .ph{color:var(--ink3);font-weight:600;font-size:18px}
+.fb{min-height:0;width:100%;text-align:center}
+.fb .card{background:var(--s1);border-radius:16px;padding:14px 16px;margin-top:12px;text-align:left}
+.fb .card .h{font-weight:800;color:var(--bad);font-size:15px}
+.fb .card .a{font-size:24px;font-weight:800;margin:2px 0 6px}
+.fb .card .x{color:var(--ink2);font-size:15px;line-height:1.45}
+.pad{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding-top:6px}
+.k{height:clamp(52px,8.2vh,64px);border-radius:14px;background:var(--s1);font-size:26px;font-weight:700;display:grid;place-items:center}
+.k:active{background:var(--s3)}
+.k.fn{background:var(--s2);font-size:20px;color:var(--ink2)}
+.k.enter{background:var(--acc);color:#1b0f0b;font-size:24px;grid-row:span 2;height:auto}
+.k.next{background:var(--acc);color:#1b0f0b;font-size:20px;font-weight:800}
+.mc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding-top:6px}
+.op{min-height:clamp(64px,11vh,84px);border-radius:16px;background:var(--s1);font-size:clamp(20px,6vw,28px);font-weight:700;padding:8px;display:grid;place-items:center;line-height:1.2;overflow-wrap:anywhere}
+.op:active{background:var(--s3)}
+.op.ok{box-shadow:inset 0 0 0 3px var(--ok);color:var(--ok)}
+.op.bad{box-shadow:inset 0 0 0 3px var(--bad);color:var(--bad)}
+.op.wide{grid-column:1/-1}
+.nextbtn{height:56px;border-radius:16px;background:var(--acc);color:#1b0f0b;font-weight:800;font-size:18px;width:100%;margin-top:8px}
+/* math */
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-size:.8em;line-height:1.1;margin:0 .08em}
+.fr>span:first-child{border-bottom:.07em solid currentColor;padding:0 .12em .04em}
+.fr>span:last-child{padding:.04em .12em 0}
+.rt{display:inline-flex;align-items:flex-start;white-space:nowrap}
+.rt .rs{position:relative;font-weight:400;margin-right:-.02em}
+.rt .ix{font-size:.45em;margin-right:-.55em;margin-top:.1em;position:relative;z-index:1}
+.rt .rc{border-top:.07em solid currentColor;padding:0 .08em 0 .04em;margin-top:.12em;line-height:1.1}
+sup{font-size:.58em;line-height:0;vertical-align:.85em}
+sup .fr{font-size:.9em}
+.ex{color:var(--ink)}
+/* summary */
+.sum{display:flex;flex-direction:column;gap:10px;margin-top:10px}
+.bigstat{background:var(--acc);color:#1b0f0b;border-radius:22px;padding:20px}
+.bigstat b{font-size:56px;font-weight:800;line-height:1;display:block}
+.rows .r{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.rows .r .d{grid-column:1/-1;font-size:13px;color:var(--ink2)}
+.up{color:var(--ok);font-weight:700}
+.down{color:var(--bad);font-weight:700}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;align-items:end;height:110px;background:var(--s1);border-radius:16px;padding:12px}
+.days div{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px;font-size:13px;color:var(--ink3)}
+.days i{display:block;width:100%;max-width:26px;background:var(--acc);border-radius:6px 6px 2px 2px;min-height:3px}
+.days i.z{background:var(--s3)}
+.tip{background:var(--s1);border-radius:16px;padding:14px 16px;margin-bottom:10px}
+.tip b{display:block;margin-bottom:4px}
+.tip ul{margin:4px 0 0;padding-left:20px;color:var(--ink2)}
+.tip li{margin:3px 0}
+.paper{background:#fbfaf8;color:#16191d;border-radius:16px;padding:20px 18px;font-size:14px;line-height:1.45;margin-top:8px}
+.paper h1{font-size:22px;margin:0 0 2px;letter-spacing:-.01em}.paper h3{font-size:15px;margin:18px 0 6px}
+.paper .sub{color:#5b636d;font-size:13px}
+.paper .g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
+.paper .g div{background:#efece7;border-radius:10px;padding:8px 10px}.paper .g b{display:block;font-size:19px}.paper .g span{font-size:12px;color:#5b636d}
+.paper table{width:100%;border-collapse:collapse;font-size:13px}.paper th{text-align:left;font-weight:700;color:#5b636d;border-bottom:1.5px solid #cfcac2;padding:5px 4px}
+.paper td{border-bottom:1px solid #e3dfd8;padding:5px 4px}.paper td.n,.paper th.n{text-align:right}
+.paper .code{font:11px/1.35 ui-monospace,Menlo,Consolas,monospace;word-break:break-all;background:#efece7;border-radius:8px;padding:8px;color:#333}
+@media print{@page{margin:14mm}html,body{height:auto;overflow:visible;background:#fff}#app{height:auto;max-width:none;padding:0;display:block}.view,.sheet{display:none!important}#v-rep{display:block!important}#v-rep .top,#v-rep .noprint{display:none!important}#v-rep .scrollv{overflow:visible}.paper{background:#fff;padding:0;border-radius:0}.paper tr{break-inside:avoid}}
+textarea{width:100%;margin-top:8px;font:16px/1.4 Manrope,system-ui,sans-serif;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px;resize:vertical}
+.btn2{height:48px;border-radius:14px;background:var(--s2);font-weight:700;padding:0 16px}
+.danger{color:var(--bad)}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:flex-end;justify-content:center;z-index:9}
+.sheet.on{display:flex}
+.sheet .in{background:var(--s1);border-radius:22px 22px 0 0;max-width:560px;width:100%;max-height:85%;overflow:auto;padding:20px max(18px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left))}
+.flash-ok{animation:fok .35s}
+@keyframes fok{0%{transform:scale(1)}40%{transform:scale(1.04)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media (max-height:640px){.q{font-size:clamp(26px,8vw,40px)}.ansbox{margin-top:10px;min-height:54px}.k{height:48px}}
+</style>
+</head>
+<body>
+<div id="app">
+
+<section class="view on" id="v-home">
+  <div class="top"><div class="sp"><span class="small" id="syncNote"></span></div>
+    <button class="ib" id="b-stats" aria-label="Progress"><svg viewBox="0 0 24 24"><path d="M5 20V11M12 20V4M19 20v-6"/></svg></button>
+    <button class="ib" id="b-set" aria-label="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+  </div>
+  <div class="scrollv">
+    <h1>Quick math</h1>
+    <p class="muted">Mental calculation for the psychometric, no calculator.</p>
+    <div class="hero">
+      <div class="deco">√</div>
+      <div class="lbl">Mixed session</div>
+      <div class="big"><span id="heroMin">10</span> min</div>
+      <div class="row" id="lenChips">
+        <button class="chip" data-m="5">5 min</button><button class="chip sel" data-m="10">10 min</button><button class="chip" data-m="15">15 min</button>
+      </div>
+      <button class="go" id="b-go">Start</button>
+    </div>
+    <div class="stats3">
+      <div class="stat"><b id="h-streak">0</b><span>day streak</span></div>
+      <div class="stat"><b id="h-today">0</b><span>solved today</span></div>
+      <div class="stat"><b id="h-acc">–</b><span>accuracy</span></div>
+    </div>
+    <div class="modes">
+      <button class="mode" id="b-sprint"><b>Sprint</b><span>As many as you can in 60 seconds</span></button>
+      <button class="mode" id="b-practice"><b>Practice a skill</b><span>One topic, no clock, tips on mistakes</span></button>
+      <button class="mode" id="b-sprint2"><b>Long sprint</b><span>2 minutes, mixed skills</span></button>
+      <button class="mode" id="b-review"><b>Fix mistakes</b><span id="revNote">Fresh questions from what you missed</span></button>
+    </div>
+    <h2>Weakest right now</h2>
+    <div id="weak"></div>
+  </div>
+</section>
+
+<section class="view" id="v-skills">
+  <div class="top"><button class="ib" data-back aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button><div class="sp"><b id="skTitle">Pick a skill</b></div></div>
+  <div class="scrollv"><p class="small" style="margin:6px 0 12px" id="skHelp">Tap a skill to practise it. The switch sets whether it shows up in mixed sessions and sprints.</p><div id="skList"></div></div>
+</section>
+
+<section class="view" id="v-play">
+  <div class="hud">
+    <button class="ib" id="b-end" aria-label="End"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <div class="clock" id="clock">10:00</div>
+    <div class="score" id="score">0 / 0</div>
+  </div>
+  <div class="tag"><span id="tSkill"></span><span>·</span><span>Level <b id="tLevel">1</b></span></div>
+  <div class="tbar"><i id="tbar"></i></div>
+  <div class="stage">
+    <div class="prompt" id="prompt"></div>
+    <div class="q" id="q"></div>
+    <div class="ansbox" id="ansbox"><span id="ans"></span><span class="cur"></span></div>
+    <div class="fb" id="fb"></div>
+  </div>
+  <div id="inputArea"></div>
+</section>
+
+<section class="view" id="v-sum">
+  <div class="top"><div class="sp"><b id="sumTitle">Session done</b></div></div>
+  <div class="scrollv"><div class="sum" id="sumBody"></div></div>
+  <div style="display:flex;gap:8px;padding-top:8px"><button class="btn2" id="b-home" style="flex:1">Home</button><button class="nextbtn" id="b-again" style="flex:1;margin:0">Again</button></div>
+</section>
+
+<section class="view" id="v-stats">
+  <div class="top"><button class="ib" data-back aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button><div class="sp"><b>Progress</b></div></div>
+  <div class="scrollv" id="statsBody"></div>
+</section>
+
+<section class="view" id="v-rep">
+  <div class="top"><button class="ib" id="b-repback" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button><div class="sp"><b>Progress report</b></div><button class="btn2" id="b-print" style="height:40px">Save as PDF</button></div>
+  <div class="scrollv"><p class="small noprint" id="repNote">Tap Save as PDF, then pick Save as PDF as the printer. On iPhone, tap Share in the print screen, then Save to Files.</p><div class="paper" id="repBody"></div></div>
+</section>
+
+<section class="view" id="v-set">
+  <div class="top"><button class="ib" data-back aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button><div class="sp"><b>Settings</b></div></div>
+  <div class="scrollv">
+    <h2>Skills in mixed sessions</h2>
+    <button class="btn2" id="b-skills2" style="width:100%">Choose skills</button>
+    <h2>Feel</h2>
+    <div class="skrow"><div class="sk" style="grid-template-columns:minmax(0,1fr) auto"><div><div class="nm">Vibrate on answers</div><div class="small">Phones that allow it</div></div><button class="tog" id="t-vib" aria-label="Vibrate on answers"></button></div></div>
+    <div class="skrow"><div class="sk" style="grid-template-columns:minmax(0,1fr) auto"><div><div class="nm">Auto-advance when right</div><div class="small">Moves on as soon as your typed answer is correct</div></div><button class="tog" id="t-auto" aria-label="Auto-advance"></button></div></div>
+    <h2>Your data</h2>
+    <p class="small" style="margin-bottom:10px" id="dataNote">Progress is saved on this device. On claude.ai it also syncs to your account.</p>
+    <div class="tip"><b>Send your progress</b><p class="muted" style="font-size:15px">Make a link or a PDF report with everything you've done. Open the link on another phone or computer to load your progress there.</p>
+      <button class="btn2" id="b-link" style="width:100%;margin-top:10px">Share progress link</button>
+      <button class="btn2" id="b-report" style="width:100%;margin-top:8px">Progress report (PDF)</button>
+      <p class="small" id="lnNote" style="margin-top:6px"></p></div>
+    <div class="tip"><b>Back up your progress</b><p class="muted" style="font-size:15px">Copy this code and keep it somewhere safe, like a note or a message to yourself. Paste it here later to bring your progress back on any device.</p>
+      <button class="btn2" id="b-backup" style="width:100%;margin-top:10px">Copy backup code</button>
+      <textarea id="bk" rows="3" aria-label="Backup code" placeholder="Paste a backup code here to restore"></textarea>
+      <button class="btn2" id="b-restore" style="width:100%;margin-top:8px">Restore from pasted code</button>
+      <p class="small" id="bkNote" style="margin-top:6px"></p></div>
+    <button class="btn2 danger" id="b-reset" style="width:100%">Reset all progress</button>
+    <div id="resetConfirm" style="display:none;margin-top:8px" class="tip"><b>Reset everything?</b><p class="muted" style="margin-bottom:10px">Levels, history and streak go back to zero.</p><div style="display:flex;gap:8px"><button class="btn2" id="b-reset-no" style="flex:1">Keep</button><button class="btn2 danger" id="b-reset-yes" style="flex:1">Reset</button></div></div>
+  </div>
+</section>
+
+</div>
+
+<div class="sheet" id="sheet"><div class="in" id="sheetIn"></div></div>
+
+<script id="gen">
+window.QM = (() => {
+  const R = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+  const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const gcd = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a; };
+  const lcm = (a, b) => a / gcd(a, b) * b;
+  const rnd = x => Math.round(x * 1e9) / 1e9;
+  const isPrime = n => { if (n < 2) return false; for (let i = 2; i * i <= n; i++) if (n % i === 0) return false; return true; };
+  const MINUS = '−';
+  const num = x => { x = rnd(x); const s = String(Math.abs(x)); return (x < 0 ? MINUS : '') + s; };
+  const par = x => x < 0 ? '(' + num(x) + ')' : num(x);
+  const F = (a, b) => `<span class="fr"><span>${a}</span><span>${b}</span></span>`;
+  const S = (x, ix) => `<span class="rt">${ix ? `<span class="ix">${ix}</span>` : ''}<span class="rs">√</span><span class="rc">${x}</span></span>`;
+  const P = (b, e) => `${b}<sup>${e}</sup>`;
+  // rationals
+  const Q = (n, d = 1) => { if (d < 0) { n = -n; d = -d; } const g = gcd(n, d) || 1; return { n: n / g, d: d / g }; };
+  const qa = (x, y) => Q(x.n * y.d + y.n * x.d, x.d * y.d);
+  const qs = (x, y) => Q(x.n * y.d - y.n * x.d, x.d * y.d);
+  const qm = (x, y) => Q(x.n * y.n, x.d * y.d);
+  const qd = (x, y) => Q(x.n * y.d, x.d * y.n);
+  const qv = x => x.n / x.d;
+  const qh = x => x.d === 1 ? num(x.n) : (x.n < 0 ? MINUS : '') + F(Math.abs(x.n), x.d);
+  const qt = x => x.d === 1 ? num(x.n) : num(x.n) + '/' + x.d;
+  const radH = (a, m) => m === 1 ? num(a) : (a === 1 ? '' : a === -1 ? MINUS : num(a)) + S(m);
+  const sqFree = [2, 3, 5, 6, 7, 10, 11, 13, 14, 15];
+
+  // answer helpers
+  const N = (v, extra = {}) => ({ kind: 'num', ans: v, show: extra.show || (typeof v === 'object' ? qh(v) : num(v)), ...extra });
+  // multiple choice: correct html + distractor htmls (deduped)
+  const MC = (correct, distract, extra = {}) => {
+    const seen = new Set([correct]); const ds = [];
+    for (const d of distract) if (!seen.has(d)) { seen.add(d); ds.push(d); if (ds.length === 3) break; }
+    const opts = shuffle([correct, ...ds]);
+    return { kind: 'mc', opts, ans: opts.indexOf(correct), show: correct, ...extra };
+  };
+  const MCfixed = (opts, ans, extra = {}) => ({ kind: 'mc', opts, ans, show: opts[ans], fixed: true, ...extra });
+
+  // choose a variant: allowed = those with minimum level <= L; prefer recent ones
+  const variant = (L, list) => {
+    const ok = list.filter(v => v[0] <= L);
+    const w = ok.map(v => L - v[0] > 4 ? .5 : 1 + Math.max(0, 3 - (L - v[0])) * 1.2);
+    let t = Math.random() * w.reduce((a, b) => a + b, 0);
+    for (let i = 0; i < ok.length; i++) { t -= w[i]; if (t <= 0) return ok[i][1](); }
+    return ok[ok.length - 1][1]();
+  };
+  const decPlaces = x => { const s = String(rnd(x)); return s.includes('.') ? s.split('.')[1].length : 0; };
+
+  const G = {};
+
+  G.add = L => variant(L, [
+    [1, () => { const a = R(11, 89), b = R(11, 89); const s = Math.random() < .5; const [x, y] = s && a < b ? [b, a] : [a, b]; return { q: `${x} ${s ? MINUS : '+'} ${y}`, ...N(s ? x - y : x + y) }; }],
+    [2, () => { const a = R(120, 899), b = R(110, 899); const s = Math.random() < .5; return { q: `${a} ${s ? MINUS : '+'} ${b}`, ...N(s ? a - b : a + b), ex: 'Round one number to a hundred, then fix the difference.' }; }],
+    [3, () => { const a = R(200, 999), b = pick([99, 98, 199, 198, 299, 297, 399, 499, 999].filter(v => v < a + 400)); const s = Math.random() < .5; return { q: `${a} ${s ? MINUS : '+'} ${b}`, ...N(s ? a - b : a + b), ex: `${b} is ${Math.ceil(b / 100) * 100} ${MINUS} ${Math.ceil(b / 100) * 100 - b}. Add or take the round number, then fix.` }; }],
+    [4, () => { const a = R(1000, 9999), b = R(100, 9999); return { q: `${a} ${MINUS} ${b}`, ...N(a - b) }; }],
+    [5, () => { const a = R(11, 999) / 10, b = R(11, 999) / 100; const s = Math.random() < .5; return { q: `${num(a)} ${s ? MINUS : '+'} ${num(b)}`, ...N(rnd(s ? a - b : a + b)), ex: 'Line up the decimal points: write both with the same number of decimal places.' }; }],
+    [6, () => { const t = [R(-99, 99), R(-99, 99), R(-99, 99)]; let q = num(t[0]); let v = t[0]; for (let i = 1; i < 3; i++) { const s = Math.random() < .5; q += ` ${s ? MINUS : '+'} ${par(t[i])}`; v += s ? -t[i] : t[i]; } return { q, ...N(v), ex: 'Minus a negative is plus. Group the positives and the negatives, then subtract.' }; }],
+    [7, () => { const t = [R(100, 999), R(100, 999), R(100, 999), R(10, 99)]; return { q: `${t[0]} + ${t[1]} ${MINUS} ${t[2]} ${MINUS} ${t[3]}`, ...N(t[0] + t[1] - t[2] - t[3]) }; }],
+    [8, () => { const a = R(101, 9999) / 100, b = R(101, 9999) / 1000, c = R(11, 99) / 10; return { q: `${num(a)} ${MINUS} ${num(b)} + ${num(c)}`, ...N(rnd(a - b + c)) }; }],
+    [9, () => { const a = R(-9999, 9999) / 100, b = R(-999, 999) / 10; const s = Math.random() < .5; return { q: `${num(a)} ${s ? MINUS : '+'} ${par(b)}`, ...N(rnd(s ? a - b : a + b)) }; }],
+  ]);
+
+  G.mul = L => variant(L, [
+    [1, () => { const a = R(3, 12), b = R(3, 12); return { q: `${a} × ${b}`, ...N(a * b) }; }],
+    [2, () => { const a = R(13, 99), b = R(3, 9); return { q: `${a} × ${b}`, ...N(a * b), ex: `Split it: ${Math.floor(a / 10) * 10} × ${b} + ${a % 10} × ${b}.` }; }],
+    [3, () => { const a = R(12, 99); return { q: `${a} × 11`, ...N(a * 11), ex: 'For ×11 with two digits, add the digits and put the sum in the middle, carrying if it is 10 or more.' }; }],
+    [3, () => { const m = pick([5, 25, 50, 125]); const a = m === 125 ? 8 * R(2, 12) : m === 25 ? 4 * R(3, 30) : 2 * R(7, 60); return { q: `${a} × ${m}`, ...N(a * m), ex: m === 5 ? '×5 is ×10 then ÷2.' : m === 25 ? '×25 is ×100 then ÷4.' : m === 50 ? '×50 is ×100 then ÷2.' : '×125 is ×1000 then ÷8.' }; }],
+    [4, () => { const a = R(12, 19), b = R(12, 29); return { q: `${a} × ${b}`, ...N(a * b) }; }],
+    [5, () => { const c = pick([20, 30, 40, 50, 60, 70, 80, 90]), d = R(1, 4); return { q: `${c - d} × ${c + d}`, ...N(c * c - d * d), ex: `Difference of squares: (${c} ${MINUS} ${d})(${c} + ${d}) = ${c * c} ${MINUS} ${d * d}.` }; }],
+    [5, () => { const a = R(21, 59), b = R(21, 59); return { q: `${a} × ${b}`, ...N(a * b) }; }],
+    [6, () => { const a = R(101, 999), b = R(3, 9); return { q: `${a} × ${b}`, ...N(a * b) }; }],
+    [6, () => { const a = R(23, 99), b = R(23, 99); return { q: `${a} × ${b}`, ...N(a * b) }; }],
+    [7, () => { const a = R(88, 99), b = R(88, 99); return { q: `${a} × ${b}`, ...N(a * b), ex: `Near 100: ${a} is ${100 - a} under and ${b} is ${100 - b} under. ${a} ${MINUS} ${100 - b} = ${a + b - 100}, then ${100 - a} × ${100 - b} = ${(100 - a) * (100 - b)} for the last two digits.` }; }],
+    [7, () => { const a = R(2, 9) * pick([0.1, 0.01, 1]), b = R(2, 9) * pick([0.1, 0.01]); const A = rnd(a), B = rnd(b); return { q: `${num(A)} × ${num(B)}`, ...N(rnd(A * B)), ex: 'Multiply as whole numbers, then count the decimal places in both numbers together.' }; }],
+    [8, () => { const a = R(11, 49) / 10, b = R(11, 49) / 10; return { q: `${num(a)} × ${num(b)}`, ...N(rnd(a * b)) }; }],
+    [8, () => { const a = R(101, 399), b = R(11, 29); return { q: `${a} × ${b}`, ...N(a * b) }; }],
+    [9, () => { const a = R(2, 9), b = R(11, 99), c = pick([5, 25, 4, 8, 2]); return { q: `${a} × ${b} × ${c}`, ...N(a * b * c), ex: 'Pair the factors that make round numbers first, like 25 × 4 or 5 × 2.' }; }],
+    [10, () => { const a = R(-99, -11), b = R(11, 99) / 10; return { q: `${par(a)} × ${num(b)}`, ...N(rnd(a * b)) }; }],
+  ]);
+
+  G.div = L => variant(L, [
+    [1, () => { const b = R(3, 12), c = R(3, 12); return { q: `${b * c} ÷ ${b}`, ...N(c) }; }],
+    [2, () => { const b = R(3, 9), c = R(13, 99); return { q: `${b * c} ÷ ${b}`, ...N(c) }; }],
+    [3, () => { const b = R(11, 25), c = R(11, 40); return { q: `${b * c} ÷ ${b}`, ...N(c) }; }],
+    [4, () => { const m = pick([5, 25, 50, 125]); const c = R(3, 40) * (m === 125 ? 1 : 1); return { q: `${c * m} ÷ ${m}`, ...N(c), ex: m === 5 ? '÷5 is ×2 then ÷10.' : m === 25 ? '÷25 is ×4 then ÷100.' : m === 50 ? '÷50 is ×2 then ÷100.' : '÷125 is ×8 then ÷1000.' }; }],
+    [4, () => { const d = pick([0.5, 0.25, 0.2, 0.1, 0.05]); const a = R(3, 60); return { q: `${a} ÷ ${num(d)}`, ...N(rnd(a / d)), ex: `Dividing by ${num(d)} is multiplying by ${rnd(1 / d)}.` }; }],
+    [5, () => { const b = R(2, 9), c = R(2, 12); const sb = pick([1, 10, 100]), sa = pick([10, 100]); const B = rnd(b / sb), A = rnd(b * c / sa); return { q: `${num(A)} ÷ ${num(B)}`, ...N(rnd(A / B)), ex: 'Move the decimal point the same number of places in both numbers until the divisor is whole.' }; }],
+    [6, () => { const b = pick([12, 15, 16, 18, 24, 32, 45]), c = R(11, 99); return { q: `${b * c} ÷ ${b}`, ...N(c), ex: `Break the divisor into steps: ÷${b} is ÷${b % 3 === 0 ? 3 : 2} then ÷${b % 3 === 0 ? b / 3 : b / 2}.` }; }],
+    [7, () => { const b = pick([2, 4, 6, 8, 12]), c = R(11, 99) + pick([0.5, 0.25, 0.75]); const A = b * c; if (A % 1) return G.div(6); return { q: `${A} ÷ ${b}`, ...N(rnd(c)) }; }],
+    [8, () => { const b = R(13, 49), c = R(21, 99); return { q: `${b * c} ÷ ${b}`, ...N(c) }; }],
+    [9, () => { const a = R(2, 9) * 6, b = pick([3, 6, 9]), c = pick([4, 8, 2]); if ((a * c) % b) return G.div(8); return { q: `${a} × ${c} ÷ ${b}`, ...N(a * c / b), ex: 'Divide first where you can, then multiply.' }; }],
+  ]);
+
+  G.sq = L => variant(L, [
+    [1, () => { const n = R(2, 15); return { q: P(n, 2), ...N(n * n) }; }],
+    [2, () => { const n = R(11, 20); return { q: P(n, 2), ...N(n * n), ex: 'Memorise squares up to 20. They come up all the time.' }; }],
+    [3, () => { const n = R(1, 9) * 10 + 5; return { q: P(n, 2), ...N(n * n), ex: `Ending in 5: ${Math.floor(n / 10)} × ${Math.floor(n / 10) + 1} = ${Math.floor(n / 10) * (Math.floor(n / 10) + 1)}, then write 25.` }; }],
+    [3, () => { const n = R(2, 10); return { q: P(n, 3), ...N(n ** 3), ex: 'Know cubes 1 to 10 by heart: 8, 27, 64, 125, 216, 343, 512, 729, 1000.' }; }],
+    [4, () => { const e = R(4, 12); return { q: P(2, e), ...N(2 ** e), ex: '2¹⁰ = 1024 is the anchor. Halve or double from there.' }; }],
+    [4, () => { const n = R(21, 30); return { q: P(n, 2), ...N(n * n) }; }],
+    [5, () => { const d = R(-9, 9) || 3; const n = 50 + d; return { q: P(n, 2), ...N(n * n), ex: `Near 50: (50 ${d < 0 ? MINUS : '+'} ${Math.abs(d)})² = 2500 ${d < 0 ? MINUS : '+'} ${100 * Math.abs(d)} + ${d * d}.` }; }],
+    [5, () => { const [b, e] = pick([[3, 4], [3, 5], [3, 6], [5, 3], [5, 4], [6, 3], [4, 4], [4, 5], [7, 3]]); return { q: P(b, e), ...N(b ** e) }; }],
+    [6, () => { const n = R(31, 99); return { q: P(n, 2), ...N(n * n), ex: `(a+b)² = a² + 2ab + b²: ${Math.floor(n / 10) * 10}² + 2·${Math.floor(n / 10) * 10}·${n % 10} + ${n % 10}².` }; }],
+    [7, () => { const x = pick([0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.1, 1.2, 1.5, 2.5, 0.05, 0.12, 0.11, 0.15, 0.25]); return { q: P(num(x), 2), ...N(rnd(x * x)), ex: 'Square the digits, then double the number of decimal places.' }; }],
+    [8, () => { const n = R(2, 6); const neg = Math.random() < .5; const e = pick([3, 4, 5]); return { q: neg ? `${MINUS}${P(n, e)}` : P(`(${MINUS}${n})`, e), ...N(neg ? -(n ** e) : (-n) ** e), ex: `${MINUS}a² means ${MINUS}(a²). A negative base to an even power is positive, to an odd power negative.` }; }],
+    [8, () => { const n = R(11, 12); return { q: P(n, 3), ...N(n ** 3) }; }],
+    [9, () => { const n = R(101, 120); return { q: P(n, 2), ...N(n * n), ex: `(100 + ${n - 100})² = 10000 + ${200 * (n - 100)} + ${(n - 100) ** 2}.` }; }],
+  ]);
+
+  G.root = L => variant(L, [
+    [1, () => { const n = R(2, 12); return { q: S(n * n), ...N(n) }; }],
+    [2, () => { const n = R(11, 20); return { q: S(n * n), ...N(n) }; }],
+    [3, () => { const n = R(2, 10); return { q: S(n ** 3, 3), ...N(n) }; }],
+    [3, () => { const n = R(5, 25); return { q: S(n * n), ...N(n), ex: 'Look at the last digit and the nearest round squares you know.' }; }],
+    [4, () => { const n = R(1, 15); const sc = pick([10, 100]); const v = rnd((n * n) / (sc * sc)); return { q: S(num(v)), ...N(rnd(n / sc)), ex: 'Each pair of decimal places in the number gives one decimal place in the root.' }; }],
+    [4, () => { const n = R(21, 40); return { q: S(n * n), ...N(n) }; }],
+    [5, () => { let a = R(1, 12), b = R(2, 13); while (gcd(a, b) !== 1 || a === b) { a = R(1, 12); b = R(2, 13); } return { q: S(F(a * a, b * b)), ...N(Q(a, b)) }; }],
+    [5, () => { const n = R(2, 9) * pick([10, 100]); return { q: S(n * n), ...N(n), ex: 'Strip pairs of zeros: each 00 under the root becomes one 0 outside.' }; }],
+    [6, () => { const [b, e] = pick([[2, 10], [2, 8], [3, 6], [2, 12], [5, 4], [3, 4], [10, 6]]); return { q: S(P(b, e)), ...N(b ** (e / 2)), ex: `${S(P('a', 'n'))} = a to the power n/2.` }; }],
+    [6, () => { const n = R(41, 99); return { q: S(n * n), ...N(n), ex: 'Bracket it between round squares (e.g. 60² = 3600, 70² = 4900), then use the last digit.' }; }],
+    [7, () => { const [n, e] = pick([[2, 4], [3, 4], [5, 4], [2, 5], [3, 5], [10, 4], [2, 6], [4, 4]]); return { q: S(n ** e, e), ...N(n) }; }],
+    [8, () => { const [a, b, c] = pick([[3, 4, 5], [6, 8, 10], [5, 12, 13], [8, 15, 17], [7, 24, 25], [9, 12, 15], [20, 21, 29], [12, 16, 20]]); return { q: S(`${P(a, 2)} + ${P(b, 2)}`), ...N(c), ex: 'Pythagorean triples worth knowing: 3-4-5, 5-12-13, 8-15-17, 7-24-25.' }; }],
+    [9, () => { const n = R(2, 15); return { q: S(n * n * 4) + ' ÷ ' + S(4), ...N(n) }; }],
+    [9, () => { const n = R(1, 9); const v = rnd(n ** 3 / 1000); return { q: S(num(v), 3), ...N(rnd(n / 10)) }; }],
+  ]);
+
+  // simplify radicals; values represented as a√m
+  const radDistract = (a, m) => {
+    const out = [];
+    for (const [x, y] of [[a + 1, m], [a - 1, m], [m, a], [a, m + 1], [a * 2, m], [Math.max(1, Math.floor(a / 2)), m * 2], [a + 2, m], [a, pick(sqFree)]]) {
+      if (x >= 1 && y >= 2 && !(x === a && y === m) && x * x * y !== a * a * m && ![4, 9, 16, 25].some(q => y % q === 0)) out.push(radH(x, y));
+    }
+    return out;
+  };
+  G.simp = L => variant(L, [
+    [1, () => { const m = pick([2, 3, 5]), a = R(2, 4); return { prompt: 'Simplify', q: S(a * a * m), ...MC(radH(a, m), radDistract(a, m)), ex: `${a * a * m} = ${a * a} × ${m}, and ${S(a * a)} = ${a}.` }; }],
+    [2, () => { const m = pick(sqFree.slice(0, 6)), a = R(2, 7); return { prompt: 'Simplify', q: S(a * a * m), ...MC(radH(a, m), radDistract(a, m)), ex: `Find the biggest square factor: ${a * a * m} = ${a * a} × ${m}.` }; }],
+    [3, () => { const m = pick([2, 3, 5, 6, 7]), p = R(1, 4), q2 = R(2, 5); return { prompt: 'Calculate', q: S(m * p * p) + ' × ' + S(m * q2 * q2), ...N(m * p * q2), ex: `${S('a')} × ${S('b')} = ${S('ab')} = ${S(m * m * p * p * q2 * q2)}.` }; }],
+    [4, () => { const m = pick([2, 3, 5, 6, 7]), k = R(2, 6); return { prompt: 'Calculate', q: S(m * k * k) + ' ÷ ' + S(m), ...N(k), ex: `${S('a')} ÷ ${S('b')} = ${S('a ÷ b')} = ${S(k * k)}.` }; }],
+    [5, () => { const m = pick([2, 3, 5]), p = R(1, 5), q2 = R(2, 5); const sub = Math.random() < .35 && p !== q2; const a = sub ? p - q2 : p + q2; const qq = S(m * p * p) + (sub ? ` ${MINUS} ` : ' + ') + S(m * q2 * q2); const ds = [radH(a + 1, m), radH(a - 1, m), radH(-a, m), radH(a * 2, m), S(sub ? Math.abs(m * p * p - m * q2 * q2) : m * (p * p + q2 * q2)), radH(a, m === 2 ? 3 : 2)].filter(x => x !== radH(a, m) && x !== '0' && !/^(−)?$/.test(x)); return { prompt: 'Simplify', q: qq, ...MC(radH(a, m), ds), ex: `Simplify each root first: ${radH(p, m)} ${sub ? MINUS : '+'} ${radH(q2, m)} = ${radH(a, m)}.` }; }],
+    [6, () => { const a = R(2, 6), m = pick([2, 3, 5, 7]); return { prompt: 'Calculate', q: P(`(${radH(a, m)})`, 2), ...N(a * a * m), ex: `(a${S('m')})² = a² × m = ${a * a} × ${m}.` }; }],
+    [7, () => { const m = pick([2, 3, 5, 6, 7]), c = R(1, 3); const cv = `${c * c + m} + ${radH(2 * c, m)}`; return { prompt: 'Expand', q: P(`(${S(m)} + ${c})`, 2), ...MC(cv, [`${c * c + m}`, `${c * c + m} + ${radH(c, m)}`, `${m + c} + ${radH(2 * c, m)}`, `${c * c + m * m} + ${radH(2 * c, m)}`]), ex: `(a + b)² = a² + 2ab + b² = ${m} + ${radH(2 * c, m)} + ${c * c}.` }; }],
+    [8, () => { const m = pick([2, 3, 5, 6]), k = R(1, 4) * m; const g = k / m; return { prompt: 'Simplify', q: F(k, S(m)), ...MC(radH(g, m), [radH(k, m), F(S(m), k), radH(g + 1, m), num(k)]), ex: `Multiply top and bottom by ${S(m)}: ${F(k + S(m), m)} = ${radH(g, m)}.` }; }],
+    [9, () => { const a = pick([2, 3, 5, 6, 7]), b = pick([2, 3, 5, 6, 7].filter(x => x !== a)); return { prompt: 'Calculate', q: `(${S(a)} + ${S(b)})(${S(a)} ${MINUS} ${S(b)})`, ...N(a - b), ex: `(x + y)(x ${MINUS} y) = x² ${MINUS} y² = ${a} ${MINUS} ${b}.` }; }],
+  ]);
+
+  G.est = L => variant(L, [
+    [1, () => { let n = R(2, 9), v = R(n * n + 1, (n + 1) ** 2 - 1); const opts = [n - 1, n, n + 1, n + 2].filter(x => x >= 1).map(x => `${x} and ${x + 1}`); return { prompt: 'The root is between', q: S(v), ...MC(`${n} and ${n + 1}`, shuffle(opts)), ex: `${n}² = ${n * n} < ${v} < ${(n + 1) ** 2} = ${n + 1}².` }; }],
+    [2, () => { let n = R(10, 20), v = R(n * n + 1, (n + 1) ** 2 - 1); return { prompt: 'The root is between', q: S(v), ...MC(`${n} and ${n + 1}`, [`${n - 1} and ${n}`, `${n + 1} and ${n + 2}`, `${n - 2} and ${n - 1}`, `${n + 2} and ${n + 3}`]), ex: `${n}² = ${n * n} < ${v} < ${(n + 1) ** 2} = ${n + 1}².` }; }],
+    [3, () => { let v, r; do { v = R(5, 400); r = Math.sqrt(v); } while (Math.abs(r - Math.round(r)) > .35 || Number.isInteger(r)); return { prompt: 'Nearest whole number', q: S(v), ...N(Math.round(r)), ex: `${Math.round(r)}² = ${Math.round(r) ** 2}, the closest square to ${v}.` }; }],
+    [4, () => { let a, m, c, d; do { a = R(2, 6); m = pick([2, 3, 5, 6, 7]); c = R(2, 6); d = pick([2, 3, 5, 6, 7]); } while (a * a * m === c * c * d || (a === c && m === d) || Math.abs(a * a * m - c * c * d) > 30); const x = a * a * m, y = c * c * d; return { prompt: 'Which is bigger?', q: `${radH(a, m)} &nbsp;or&nbsp; ${radH(c, d)}`, ...MCfixed([radH(a, m), radH(c, d), 'Equal'], x > y ? 0 : 1), ex: `Square both: ${x} vs ${y}.` }; }],
+    [5, () => { let n = R(2, 6), v = R(n ** 3 + 1, (n + 1) ** 3 - 1); return { prompt: 'The cube root is between', q: S(v, 3), ...MC(`${n} and ${n + 1}`, [`${n - 1} and ${n}`, `${n + 1} and ${n + 2}`, `${n + 2} and ${n + 3}`, `${n - 2} and ${n - 1}`].filter(s => !s.startsWith('0') && !s.startsWith('-'))), ex: `${n}³ = ${n ** 3} < ${v} < ${(n + 1) ** 3} = ${n + 1}³.` }; }],
+    [6, () => { let v, r; do { v = R(3, 150); r = Math.sqrt(v); } while (Number.isInteger(r)); const c = Math.round(r * 10) / 10; const steps = shuffle([-.6, -.4, .3, .5, .7, -.3]).slice(0, 3); return { prompt: 'Closest value', q: S(v), ...MC(num(c), steps.map(s => num(rnd(c + s))).filter(x => !x.startsWith(MINUS))), ex: `${num(c)}² ≈ ${num(rnd(c * c))}, close to ${v}.` }; }],
+    [7, () => { const pairs = [[2, 1.414], [3, 1.732], [5, 2.236]]; const [m, val] = pick(pairs); const a = R(2, 9); const v = Math.round(a * val * 10) / 10; return { prompt: 'Closest value', q: radH(a, m), ...MC(num(v), [num(rnd(v + .7)), num(rnd(v - .8)), num(rnd(v + 1.4)), num(rnd(a * 1.5))]), ex: `${S(2)} ≈ 1.41, ${S(3)} ≈ 1.73, ${S(5)} ≈ 2.24. So ${radH(a, m)} ≈ ${a} × ${val}.` }; }],
+    [8, () => { let a, b; do { a = R(2, 30); b = R(2, 30); } while (Math.abs(Math.sqrt(a) + Math.sqrt(b) - Math.sqrt(a + b)) < .5 || Number.isInteger(Math.sqrt(a + b))); const s = Math.sqrt(a) + Math.sqrt(b), t = Math.sqrt(a + b); return { prompt: 'Which is bigger?', q: `${S(a)} + ${S(b)} &nbsp;or&nbsp; ${S(a + b)}`, ...MCfixed([`${S(a)} + ${S(b)}`, S(a + b), 'Equal'], s > t ? 0 : 1), ex: `Square both: ${a + b} + 2${S(a * b)} vs ${a + b}. The sum of roots is always bigger.` }; }],
+  ]);
+
+  G.pow = L => variant(L, [
+    [1, () => { const [b, e] = pick([[2, 5], [2, 6], [3, 3], [3, 4], [10, 4], [5, 3], [4, 3], [7, 0], [12, 0], [9, 1], [1, 20], [10, 6]]); return { prompt: 'Calculate', q: P(b, e), ...N(b ** e), ex: e === 0 ? 'Any non-zero number to the power 0 is 1.' : '' }; }],
+    [2, () => { const [b, e] = pick([[2, 3], [2, 4], [3, 2], [5, 2], [10, 2], [10, 3], [4, 2], [2, 5], [3, 3]]); return { prompt: 'Calculate', q: P(b, MINUS + e), ...N(Q(1, b ** e)), ex: `a${'<sup>' + MINUS + 'n</sup>'} = 1 / aⁿ.` }; }],
+    [3, () => { const b = pick([2, 3, 5]); const r = R(-2, b === 2 ? 5 : 3); const x = R(3, 9), y = R(-5, 5); const z = x + y - r; return { prompt: 'Calculate', q: `${P(b, num(x))} · ${P(b, num(y))} ÷ ${P(b, num(z))}`, ...N(r >= 0 ? b ** r : Q(1, b ** -r)), ex: `Same base: add and subtract the exponents. ${x} + ${par(y)} ${MINUS} ${par(z)} = ${num(r)}.` }; }],
+    [4, () => { const b = pick([2, 3]); const p = R(2, 3), q2 = R(2, 3); const r = R(0, b === 2 ? 4 : 2); const z = p * q2 - r; return { prompt: 'Calculate', q: `${P(`(${P(b, p)})`, q2)} ÷ ${P(b, z)}`, ...N(b ** r), ex: `A power of a power multiplies: ${p} × ${q2} = ${p * q2}, then ${p * q2} ${MINUS} ${z} = ${r}.` }; }],
+    [5, () => pick([
+      () => { const a = R(2, 5), c = R(1, 2 * a); const r = 2 * a - c; return { prompt: 'Calculate', q: `${P(4, a)} ÷ ${P(2, c)}`, ...N(2 ** r), ex: `Write 4 as 2²: ${P(4, a)} = ${P(2, 2 * a)}.` }; },
+      () => { const a = R(1, 4), c = R(1, 3 * a); const r = 3 * a - c; return { prompt: 'Calculate', q: `${P(8, a)} ÷ ${P(2, c)}`, ...N(2 ** r), ex: `8 = 2³, so ${P(8, a)} = ${P(2, 3 * a)}.` }; },
+      () => { const a = R(1, 4), c = R(1, 2 * a); const r = 2 * a - c; if (r > 4) return G.pow(4); return { prompt: 'Calculate', q: `${P(9, a)} ÷ ${P(3, c)}`, ...N(3 ** r), ex: `9 = 3², so ${P(9, a)} = ${P(3, 2 * a)}.` }; },
+      () => { const a = R(1, 3); const r = 2 * a; return { prompt: 'Calculate', q: `${P(27, a)} ÷ ${P(9, a)}`, ...N(3 ** a), ex: `27 = 3³ and 9 = 3²: ${P(3, 3 * a)} ÷ ${P(3, r)}.` }; },
+    ])()],
+    [6, () => { const [b, n, d] = pick([[16, 1, 2], [25, 1, 2], [8, 1, 3], [8, 2, 3], [27, 2, 3], [16, 3, 4], [32, 2, 5], [32, 3, 5], [81, 3, 4], [64, 2, 3], [100, 3, 2], [4, 3, 2], [9, 3, 2], [125, 2, 3]]); const neg = Math.random() < .3; const root = Math.round(b ** (1 / d)); const val = root ** n; return { prompt: 'Calculate', q: P(b, (neg ? MINUS : '') + F(n, d)), ...N(neg ? Q(1, val) : val), ex: `Root first: ${S(b, d === 2 ? '' : d)} = ${root}, then to the power ${n}${neg ? ', and the minus flips it to 1 over' : ''}.` }; }],
+    [7, () => pick([
+      () => { const k = R(2, 5); const t = R(1, 3); return { prompt: 'Find x', q: `${P(2, 'x')} = ${P(4, k)} · ${P(2, t)}`, ...N(2 * k + t), ex: `${P(4, k)} = ${P(2, 2 * k)}, so x = ${2 * k} + ${t}.` }; },
+      () => { const k = R(1, 4); return { prompt: 'Find x', q: `${P(3, 'x+1')} = ${3 ** (k + 1)}`, ...N(k), ex: `${3 ** (k + 1)} = ${P(3, k + 1)}, so x + 1 = ${k + 1}.` }; },
+      () => { const [a, b, x] = pick([[9, 27, Q(3, 2)], [4, 8, Q(3, 2)], [8, 4, Q(2, 3)], [27, 9, Q(2, 3)], [16, 8, Q(3, 4)], [4, 32, Q(5, 2)], [25, 125, Q(3, 2)]]); return { prompt: 'Find x', q: `${P(a, 'x')} = ${b}`, ...N(x), ex: 'Write both sides with the same base, then compare the exponents.' }; },
+    ])()],
+    [8, () => pick([
+      () => { const n = R(2, 3), e = pick([3, 4, 5]); return { prompt: 'Calculate', q: P(`(${MINUS}${n})`, e), ...N((-n) ** e), ex: 'A negative base: even power positive, odd power negative.' }; },
+      () => { const n = R(2, 5); return { prompt: 'Calculate', q: `${MINUS}${P(n, 2)} + ${P(`(${MINUS}${n})`, 2)}`, ...N(0), ex: `${MINUS}${n}² = ${MINUS}${n * n}, but (${MINUS}${n})² = ${n * n}.` }; },
+      () => { const e = R(51, 120); return { prompt: 'Calculate', q: P(`(${MINUS}1)`, e), ...N(e % 2 ? -1 : 1) }; },
+      () => { const d = pick([2, 3]), e = pick([2, 3]); return { prompt: 'Calculate', q: P(`(${MINUS}${F(1, d)})`, MINUS + e), ...N((-d) ** e), ex: `A negative exponent flips the fraction: (${MINUS}${d})${'<sup>' + e + '</sup>'}.` }; },
+    ])()],
+    [9, () => { const [b, k] = pick([[2, 2], [3, 3], [4, 4], [5, 5], [2, 4], [3, 9]]); const e = R(3, 20); const add = b === k; const lg = Math.round(Math.log(k) / Math.log(b)); const terms = Array(Math.min(k, 5)).fill(P(b, e)); const q = k <= 5 ? terms.join(' + ') : `${k} · ${P(b, e)}`; return { prompt: 'Find x', q: `${q} = ${P(b, 'x')}`, ...N(e + lg), ex: `${k} copies of ${P(b, e)} is ${k} · ${P(b, e)}, and ${k} = ${P(b, lg)}.` }; }],
+    [10, () => { const g = R(5, 15); const cands = shuffle([[2, 6], [3, 4], [5, 2], [10, 1], [6, 2], [7, 2]]).slice(0, 4); const opts = cands.map(([b, k]) => ({ h: P(b, k * g), v: k * Math.log(b) })); if (new Set(opts.map(o => o.v.toFixed(6))).size < 4) return G.pow(9); const best = opts.reduce((a, o) => o.v > a.v ? o : a); return { prompt: 'Which is largest?', q: opts.map(o => o.h).join(', '), ...MCfixed(opts.map(o => o.h), opts.indexOf(best)), ex: `Bring them to the same exponent ${g}: compare b${'<sup>k</sup>'} for each, like ${P(2, 6)} = 64, ${P(3, 4)} = 81, ${P(5, 2)} = 25.` }; }],
+  ]);
+
+  const rf = (maxD) => { const d = R(2, maxD); let n; do { n = R(1, d * 2 - 1); } while (n % d === 0); return Q(n, d); };
+  const fop = (x, y, op) => op === '+' ? qa(x, y) : op === '−' ? qs(x, y) : op === '×' ? qm(x, y) : qd(x, y);
+  G.frac = L => variant(L, [
+    [1, () => { const d = R(3, 12); const a = R(1, d - 1), b = R(1, d - 1); const s = Math.random() < .4 && a > b; return { q: `${F(a, d)} ${s ? MINUS : '+'} ${F(b, d)}`, ...N(s ? Q(a - b, d) : Q(a + b, d)), ex: 'Same denominator: add or subtract the tops. Simplify at the end.' }; }],
+    [2, () => { const d = R(2, 6), m = R(2, 4); const a = R(1, d - 1), b = R(1, d * m - 1); const s = Math.random() < .4; const v = s ? qs(Q(a, d), Q(b, d * m)) : qa(Q(a, d), Q(b, d * m)); return { q: `${F(a, d)} ${s ? MINUS : '+'} ${F(b, d * m)}`, ...N(v), ex: `${F(a, d)} = ${F(a * m, d * m)}.` }; }],
+    [3, () => { let x = rf(9), y = rf(9); const s = Math.random() < .4; const v = s ? qs(x, y) : qa(x, y); return { q: `${qh(x)} ${s ? MINUS : '+'} ${qh(y)}`, ...N(v), ex: 'Use the smallest common denominator, then simplify.' }; }],
+    [4, () => { const a = R(1, 9), b = R(2, 12), c = R(1, 12), d = R(2, 9); const x = Q(a * c, b), y = Q(b * d, c * c || 1); return { q: `${qh(x)} × ${qh(y)}`, ...N(qm(x, y)), ex: 'Cancel across before you multiply: a top with the other bottom.' }; }],
+    [5, () => { const x = rf(9), y = rf(9); return { q: `${qh(x)} ÷ ${qh(y)}`, ...N(qd(x, y)), ex: 'Dividing by a fraction is multiplying by its flip.' }; }],
+    [6, () => { const ds = shuffle([2, 3, 4, 5, 6, 8]).slice(0, 3); const xs = ds.map(d => Q(R(1, d - 1), d)); const ops = [pick(['+', '−']), pick(['+', '−'])]; const v = fop(fop(xs[0], xs[1], ops[0]), xs[2], ops[1]); return { q: `${qh(xs[0])} ${ops[0] === '−' ? MINUS : '+'} ${qh(xs[1])} ${ops[1] === '−' ? MINUS : '+'} ${qh(xs[2])}`, ...N(v) }; }],
+    [7, () => { const x = rf(6), y = rf(6), z = rf(6); return { q: `${qh(x)} + ${qh(y)} × ${qh(z)}`, ...N(qa(x, qm(y, z))), ex: 'Multiply first, then add.' }; }],
+    [8, () => { let a, b; do { a = R(1, 4); b = R(2, 5); } while (a >= b || gcd(a, b) > 1); const inner = qa(Q(1), Q(a, b)); return { q: `1 ${MINUS} ${F(1, `1 + ${F(a, b)}`)}`, ...N(qs(Q(1), qd(Q(1), inner))), ex: 'Work from the inside out: the bottom first.' }; }],
+    [9, () => { const a = R(2, 6), b = R(2, 7); if (a === b) return G.frac(8); return { q: F(1, `${F(1, a)} + ${F(1, b)}`), ...N(Q(a * b, a + b)), ex: `${F(1, a)} + ${F(1, b)} = ${F(a + b, a * b)}, then flip it.` }; }],
+    [10, () => { const a = R(2, 5), b = R(2, 5); return { q: `${P(`(${F(a, b)})`, 2)} × ${F(b * b, a)}`, ...N(Q(a, 1)) }; }],
+  ]);
+
+  const convPairs = L => {
+    const base = [[1, 2], [1, 4], [3, 4], [1, 5], [2, 5], [3, 5], [4, 5], [1, 10], [3, 10], [7, 10], [1, 20], [3, 20]];
+    const mid = [[1, 8], [3, 8], [5, 8], [7, 8], [1, 25], [4, 25], [7, 20], [9, 20], [1, 40], [11, 20]];
+    const hi = [[1, 16], [3, 16], [5, 16], [3, 40], [7, 40], [1, 50], [3, 50], [1, 125], [9, 40], [13, 20]];
+    return L <= 2 ? base : L <= 5 ? base.concat(mid) : base.concat(mid, hi);
+  };
+  G.conv = L => variant(L, [
+    [1, () => { const [a, b] = pick(convPairs(L)); return { prompt: 'As a percent', q: F(a, b) + ' = ?%', ...N(rnd(a / b * 100), { suffix: '%' }) }; }],
+    [1, () => { const [a, b] = pick(convPairs(L)); return { prompt: 'As a decimal', q: F(a, b), ...N(rnd(a / b)), ex: b === 8 ? '1/8 = 0.125. Multiply by the top.' : '' }; }],
+    [2, () => { const [a, b] = pick(convPairs(L)); return { prompt: 'As a fraction', q: num(rnd(a / b * 100)) + '%', ...N(Q(a, b)), ex: `${num(rnd(a / b * 100))}% = ${F(num(rnd(a / b * 100)), 100)} = ${F(a, b)}.` }; }],
+    [3, () => { const [a, b] = pick(convPairs(L)); return { prompt: 'As a fraction', q: num(rnd(a / b)), ...N(Q(a, b)) }; }],
+    [6, () => { const [a, b] = pick([[1, 3], [2, 3], [1, 6], [5, 6], [1, 9], [2, 9], [1, 12], [1, 7], [1, 11]]); const v = a / b; const c = Math.round(v * 1000) / 1000; return { prompt: 'Closest value', q: F(a, b), ...MC(num(c), [num(rnd(Math.round(v * 100) / 100 + .03)), num(rnd(Math.round(v * 100) / 100 - .04)), num(Math.round(a / (b + 1) * 1000) / 1000), num(Math.round(a / (b - 1 || 2) * 1000) / 1000)].filter(x => x !== num(c))), ex: '1/3 ≈ 0.333, 1/6 ≈ 0.167, 1/7 ≈ 0.143, 1/9 ≈ 0.111, 1/11 ≈ 0.0909, 1/12 ≈ 0.083.' }; }],
+    [7, () => { const [a, b] = pick(convPairs(10)); const p = rnd(a / b * 100); const k = pick([2, 3, 4, 5]); return { prompt: 'As a percent', q: F(a * k, b * k) + ' = ?%', ...N(p, { suffix: '%' }), ex: `Simplify first: ${F(a * k, b * k)} = ${F(a, b)}.` }; }],
+  ]);
+
+  G.pct = L => variant(L, [
+    [1, () => { const p = pick([10, 20, 25, 50, 75]), y = pick([40, 60, 80, 120, 200, 240, 360, 400, 800]); return { q: `${p}% of ${y}`, ...N(p * y / 100), ex: p === 25 ? '25% is a quarter.' : p === 75 ? '75% is three quarters.' : p === 20 ? '20% is a fifth.' : '' }; }],
+    [2, () => { const p = pick([5, 15, 30, 35, 40, 45, 60, 65, 80, 90]); const y = 20 * R(2, 40); return { q: `${p}% of ${y}`, ...N(rnd(p * y / 100)), ex: `10% of ${y} is ${y / 10}. Build ${p}% from 10% and 5% pieces.` }; }],
+    [3, () => { const b = pick([20, 25, 40, 50, 80, 120, 150, 200, 250, 400]), p = pick([5, 10, 15, 20, 25, 30, 40, 60, 75, 80, 120, 150]); const a = rnd(b * p / 100); if (a % 1) return G.pct(2); return { q: `${a} is ?% of ${b}`, ...N(p, { suffix: '%' }), ex: `${F(a, b)} × 100.` }; }],
+    [4, () => { const a = pick([20, 40, 50, 60, 80, 120, 150, 200, 250]); const p = pick([10, 20, 25, 30, 40, 50, 60, 75, -10, -20, -25, -40, -50, -60, -75]); const b = rnd(a * (1 + p / 100)); if (b % 1) return G.pct(3); return { prompt: 'Percent change (a drop is negative)', q: `${a} → ${b}`, ...N(p, { suffix: '%' }), ex: `Change ÷ starting value: ${num(b - a)} ÷ ${a}. A drop is a negative percent.` }; }],
+    [5, () => { const p = pick([10, 20, 25, 50, 15, 40]); const o = 20 * R(2, 20); const n = rnd(o * (1 + p / 100)); const back = Math.random() < .5; return back ? { prompt: 'Original value', q: `After a ${p}% rise it is ${n}`, ...N(o), ex: `New = original × ${rnd(1 + p / 100)}, so divide ${n} by ${rnd(1 + p / 100)}.`, long: true } : { q: `${o} increased by ${p}%`, ...N(n) }; }],
+    [6, () => { const a = pick([10, 20, 25, 30, 40, 50]), b = pick([10, 20, 25, 30, 40, 50]); const up = pick([[1, -1], [-1, 1], [1, 1], [-1, -1]]); const net = rnd(((1 + up[0] * a / 100) * (1 + up[1] * b / 100) - 1) * 100); const w = s => s > 0 ? 'up' : 'down'; return { prompt: 'Net change, in %', q: `${w(up[0])} ${a}%, then ${w(up[1])} ${b}%`, ...N(net, { suffix: '%' }), ex: `Multiply the factors: ${rnd(1 + up[0] * a / 100)} × ${rnd(1 + up[1] * b / 100)} = ${rnd(1 + net / 100)}.`, long: true }; }],
+    [7, () => { const p = pick([10, 20, 25, 50]), q2 = pick([10, 20, 40, 50, 80]), z = pick([100, 200, 400, 500, 1000, 2000]); return { q: `${p}% of ${q2}% of ${z}`, ...N(rnd(p * q2 * z / 10000)), ex: 'Multiply the decimals: order does not matter.' }; }],
+    [8, () => { const p = pick([12.5, 37.5, 62.5, 87.5, 0.5, 2.5, 33.33]); if (p === 33.33) { const y = 3 * R(5, 60); return { q: `33⅓% of ${y}`, ...N(y / 3), ex: '33⅓% is one third.' }; } const y = p < 5 ? 200 * R(1, 10) : 8 * R(3, 30); return { q: `${num(p)}% of ${y}`, ...N(rnd(p * y / 100)), ex: '12.5% = 1/8, 37.5% = 3/8, 62.5% = 5/8, 87.5% = 7/8.' }; }],
+    [9, () => { const [up, down] = pick([[25, 20], [100, 50], [60, 37.5], [300, 75], [150, 60], [400, 80], [900, 90]]); return { prompt: `A is ${up}% more than B`, q: `B is ?% less than A`, ...N(down, { suffix: '%' }), ex: `B = A ÷ ${rnd(1 + up / 100)}, so B is ${down}% below A.`, long: true }; }],
+  ]);
+
+  G.divis = L => variant(L, [
+    [1, () => { const d = pick([2, 3, 4, 5, 6, 9]); const yes = Math.random() < .5; let n; do { n = R(100, 9999); } while ((n % d === 0) !== yes); return { prompt: `Divisible by ${d}?`, q: num(n), ...MCfixed(['Yes', 'No'], yes ? 0 : 1), ex: { 2: 'Last digit even.', 3: 'Digit sum divisible by 3.', 4: 'Last two digits divisible by 4.', 5: 'Ends in 0 or 5.', 6: 'Divisible by both 2 and 3.', 9: 'Digit sum divisible by 9.' }[d] }; }],
+    [2, () => { const yes = Math.random() < .5; let n; do { n = R(11, 99); } while (isPrime(n) !== yes || (!yes && (n % 2 === 0 || n % 5 === 0) && Math.random() < .7)); return { prompt: 'Prime?', q: num(n), ...MCfixed(['Yes', 'No'], yes ? 0 : 1), ex: 'Test the primes up to its square root: 2, 3, 5, 7.' }; }],
+    [3, () => { const g = R(2, 15), a = R(2, 9), b = R(2, 9); if (gcd(a, b) !== 1) return G.divis(3); return { prompt: 'Greatest common divisor', q: `${g * a} and ${g * b}`, ...N(g) }; }],
+    [4, () => { const a = R(4, 24), b = R(4, 24); if (a === b) return G.divis(3); return { prompt: 'Least common multiple', q: `${a} and ${b}`, ...N(lcm(a, b)), ex: `LCM = a × b ÷ GCD = ${a * b} ÷ ${gcd(a, b)}.` }; }],
+    [5, () => { const d = pick([3, 4, 5, 9, 10, 11, 25]); const n = R(1000, 99999); return { prompt: `Remainder when divided by ${d}`, q: num(n), ...N(n % d), ex: { 3: 'Remainder of the digit sum.', 9: 'Remainder of the digit sum.', 4: 'Look only at the last two digits.', 25: 'Look only at the last two digits.', 5: 'Look at the last digit.', 10: 'The last digit.', 11: 'Alternate sum of digits from the right.' }[d] }; }],
+    [6, () => { const tricky = [91, 119, 133, 143, 161, 187, 203, 209, 217, 221, 247, 253, 289, 299, 323, 341, 361, 377, 391, 403, 437]; const primes = [101, 103, 107, 109, 113, 127, 131, 137, 139, 149, 151, 157, 163, 167, 173, 179, 181, 191, 193, 197, 199, 211, 223, 227, 229, 233, 239, 241, 251, 257, 263, 269, 271, 277, 281, 283, 293]; const yes = Math.random() < .5; const n = yes ? pick(primes) : pick(tricky); return { prompt: 'Prime?', q: num(n), ...MCfixed(['Yes', 'No'], yes ? 0 : 1), ex: yes ? `No prime up to ${Math.floor(Math.sqrt(n))} divides it.` : `${n} = ${(() => { for (let i = 2; ; i++) if (n % i === 0) return i + ' × ' + n / i; })()}.` }; }],
+    [7, () => { const ps = [2, 3, 5, 7, 11, 13, 17, 19, 23]; let n = 1; const fs = []; for (let i = 0; i < R(2, 4); i++) { const p = pick(ps); fs.push(p); n *= p; } if (n > 2000 || n < 30) return G.divis(7); return { prompt: 'Largest prime factor', q: num(n), ...N(Math.max(...fs)), ex: `${n} = ${fs.sort((a, b) => a - b).join(' × ')}.` }; }],
+    [8, () => { const n = pick([12, 18, 20, 24, 28, 30, 36, 40, 45, 48, 60, 72, 84, 90, 96, 100, 108, 120, 144, 180, 200]); let c = 0; for (let i = 1; i <= n; i++) if (n % i === 0) c++; const f = {}; let m = n; for (let p = 2; m > 1; p++) while (m % p === 0) { f[p] = (f[p] || 0) + 1; m /= p; } return { prompt: 'How many divisors?', q: num(n), ...N(c), ex: `${n} = ${Object.entries(f).map(([p, e]) => e > 1 ? P(p, e) : p).join(' × ')}. Add 1 to each exponent and multiply: ${Object.values(f).map(e => e + 1).join(' × ')}.` }; }],
+    [9, () => { const sq = R(2, 12), k = pick([2, 3, 5, 6, 7, 10]); const n = sq * sq * k; return { prompt: 'Smallest k so that the product is a perfect square', q: `${n} × k`, ...N(k), ex: `${n} = ${sq * sq} × ${k}. Only ${k} lacks a pair.`, long: true }; }],
+    [10, () => { const a = pick([2, 3, 4, 5, 6]), b = pick([3, 5, 7, 9].filter(x => x !== a)); const N0 = 10 * R(5, 30); const c = Math.floor(N0 / a) + Math.floor(N0 / b) - Math.floor(N0 / lcm(a, b)); return { prompt: `From 1 to ${N0}, how many are divisible by ${a} or ${b}?`, q: `${N0}÷${a} + ${N0}÷${b} ${MINUS} ${N0}÷${lcm(a, b)}`, ...N(c), ex: `Count each, then remove the double count (multiples of ${lcm(a, b)}). Round each division down.`, long: true }; }],
+  ]);
+
+  G.avg = L => variant(L, [
+    [1, () => { const m = R(5, 40); const d = R(1, 8); const xs = shuffle([m - d, m, m + d]); return { prompt: 'Average', q: xs.join(', '), ...N(m) }; }],
+    [2, () => { const k = R(4, 5); const m = R(10, 90); let xs; do { xs = Array.from({ length: k - 1 }, () => R(m - 15, m + 15)); xs.push(m * k - xs.reduce((a, b) => a + b, 0)); } while (Math.abs(xs[k - 1] - m) > 18 || xs[k - 1] < 1); return { prompt: 'Average', q: shuffle(xs).join(', '), ...N(m), ex: `Pick a base like ${m} and average the differences from it.` }; }],
+    [3, () => { const k = R(4, 6); const m = R(8, 40); let xs, miss; do { xs = Array.from({ length: k - 1 }, () => R(m - 10, m + 10)); miss = m * k - xs.reduce((a, b) => a + b, 0); } while (miss < 1 || Math.abs(miss - m) > 25); return { prompt: `The average of these ${k} numbers is ${m}. Find ?`, q: `${xs.join(', ')}, ?`, ...N(miss), ex: `Total = ${k} × ${m} = ${k * m}. Subtract the others.`, long: true }; }],
+    [4, () => { const n = pick([3, 5, 7, 9]); const a = R(-10, 60); const s = n * (a + (n - 1) / 2); return { prompt: 'The largest of them is', q: `${n} consecutive integers add up to ${num(s)}`, ...N(a + n - 1), ex: `The middle one is ${num(s)} ÷ ${n} = ${num(a + (n - 1) / 2)}.`, long: true }; }],
+    [5, () => { const n1 = R(2, 6), n2 = R(2, 6), m1 = R(5, 30), m2 = R(5, 30); const t = n1 * m1 + n2 * m2; const v = Q(t, n1 + n2); if (v.d !== 1) return G.avg(4); return { prompt: 'Average of all', q: `${n1} numbers average ${m1}, ${n2} numbers average ${m2}`, ...N(v), ex: `Totals: ${n1 * m1} + ${n2 * m2} = ${t}, divided by ${n1 + n2}.`, long: true }; }],
+    [6, () => { const n = R(3, 9), m = R(5, 40), d = R(1, 5) * pick([1, -1]); const x = (n + 1) * (m + d) - n * m; return { prompt: 'Find the added number', q: `${n} numbers average ${m}. Add one more and the average is ${m + d}`, ...N(x), ex: `New total ${(n + 1) * (m + d)} minus old total ${n * m}.`, long: true }; }],
+    [7, () => { const base = R(9, 99) * 10; const ds = Array.from({ length: 5 }, () => R(-9, 9)); const s = ds.reduce((a, b) => a + b, 0); const fix = Math.round(s / 5) * 5 - s; ds[0] += fix; const xs = ds.map(d => base + d); return { prompt: 'Average', q: xs.join(', '), ...N(base + ds.reduce((a, b) => a + b, 0) / 5), ex: `Average the distances from ${base}.`, long: true }; }],
+    [8, () => { const n = R(4, 9), m = R(10, 40), x = R(1, 60); const t = n * m - x; const v = Q(t, n - 1); return { prompt: 'New average', q: `${n} numbers average ${m}. Remove ${x}`, ...N(v), ex: `Total ${n * m} ${MINUS} ${x} = ${t}, over ${n - 1} numbers.`, long: true }; }],
+  ]);
+
+  const cmpQ = (items, prompt = 'Which is largest?', ex = '') => {
+    const vs = items.map(i => i.v);
+    if (new Set(vs.map(v => v.toFixed(7))).size < items.length) return null;
+    const big = prompt.includes('smallest') ? Math.min(...vs) : Math.max(...vs);
+    const s = shuffle(items);
+    return { prompt: 'Choose one', q: prompt, long: true, ...MCfixed(s.map(i => i.h), s.findIndex(i => i.v === big)), ex };
+  };
+  const tryCmp = f => { for (let i = 0; i < 30; i++) { const r = f(); if (r) return r; } return G.comp(1); };
+  G.comp = L => variant(L, [
+    [1, () => tryCmp(() => { const a = R(2, 8); const vals = [a / 10, rnd(a / 10 + R(1, 9) / 100), rnd(a / 10 - R(1, 9) / 100), rnd(a / 10 + R(1, 9) / 1000)]; return cmpQ(vals.map(v => ({ h: num(v), v })), 'Which is largest?', 'Compare place by place from the left.'); })],
+    [2, () => tryCmp(() => { const its = Array.from({ length: 4 }, () => { const d = R(3, 12), n = R(1, d - 1); return { h: F(n, d), v: n / d }; }); return cmpQ(its, pick(['Which is largest?', 'Which is smallest?']), 'Compare each to ½, or cross-multiply pairs.'); })],
+    [3, () => tryCmp(() => { const a = R(5, 8), b = R(55, 85), c = R(55, 85), d = R(3, 5); const its = [{ h: F(a, 9), v: a / 9 }, { h: num(b / 100), v: b / 100 }, { h: c + '%', v: c / 100 }, { h: F(d, 6), v: d / 6 }]; return cmpQ(its, pick(['Which is largest?', 'Which is smallest?']), 'Turn everything into decimals.'); })],
+    [4, () => tryCmp(() => { const m = R(5, 30); const r = Math.sqrt(m); if (Number.isInteger(r)) return null; const t = Math.round(r * 10) / 10; const its = [{ h: S(m), v: r }, { h: num(rnd(t + .1)), v: rnd(t + .1) }, { h: num(rnd(t - .1)), v: rnd(t - .1) }, { h: F(Math.round(r * 3) + 1, 3), v: (Math.round(r * 3) + 1) / 3 }]; return cmpQ(its, 'Which is largest?', `Square each to compare with ${m}.`); })],
+    [5, () => tryCmp(() => { const x = pick([-0.5, -0.2, -0.8, -2, -3, -0.25]); const its = [{ h: 'x', v: x }, { h: P('x', 2), v: x * x }, { h: P('x', 3), v: x ** 3 }, { h: F(1, 'x'), v: 1 / x }]; return cmpQ(its, `If x = ${num(x)}, which is ${pick(['largest', 'smallest'])}?`, 'Plug the number in. Even powers are positive.'); })],
+    [6, () => tryCmp(() => { const x = pick([0.25, 0.5, 0.1, 0.04, 0.8, 0.36, 0.64, 0.16]); const its = [{ h: 'x', v: x }, { h: P('x', 2), v: x * x }, { h: S('x'), v: Math.sqrt(x) }, { h: F(1, 'x'), v: 1 / x }]; return cmpQ(its, `If x = ${num(x)}, which is ${pick(['largest', 'smallest'])}?`, 'Between 0 and 1: x² < x < √x < 1/x.'); })],
+    [7, () => tryCmp(() => { const g = R(5, 20); const c = shuffle([[2, 3], [3, 2], [5, 1], [6, 1], [2, 2], [7, 1], [10, 1], [3, 1]]).slice(0, 4); const its = c.map(([b, k]) => ({ h: P(b, k * g), v: k * Math.log(b) })); return cmpQ(its, 'Which is largest?', `Same exponent ${g}: compare ${c.map(([b, k]) => P(b, k)).join(', ')}.`); })],
+    [8, () => tryCmp(() => { const its = Array.from({ length: 4 }, () => { const d = R(11, 25), n = R(Math.floor(d * .6), Math.floor(d * .8)); return { h: F(n, d), v: n / d }; }); return cmpQ(its, 'Which is largest?', 'Cross-multiply two at a time: a/b > c/d when ad > bc.'); })],
+  ]);
+
+  G.ops = L => variant(L, [
+    [1, () => { const a = R(2, 20), b = R(2, 9), c = R(2, 9); return { q: `${a} + ${b} × ${c}`, ...N(a + b * c), ex: 'Multiply before you add.' }; }],
+    [2, () => { const a = R(20, 60), b = R(2, 9), c = R(2, 9), e = R(2, 9), d = e * R(2, 9); return { q: `${a} ${MINUS} ${b} × ${c} + ${d} ÷ ${e}`, ...N(a - b * c + d / e), long: true }; }],
+    [3, () => { const a = R(1, 9), b = R(5, 15), c = R(2, 9); return { q: `(${a} ${MINUS} ${b}) × ${c}`, ...N((a - b) * c) }; }],
+    [4, () => { const a = R(2, 6), b = R(2, 4); return { q: `${MINUS}${P(a, 2)} + ${P(`(${MINUS}${b})`, 3)}`, ...N(-(a * a) + (-b) ** 3), ex: `${MINUS}${a}² = ${MINUS}${a * a}, and (${MINUS}${b})³ = ${num((-b) ** 3)}.` }; }],
+    [5, () => { const a = R(10, 50), b = R(2, 5), c = R(1, 9), d = R(1, 9); return { q: `${a} ${MINUS} ${b} × ${P(`(${c} ${MINUS} ${d})`, 2)}`, ...N(a - b * (c - d) ** 2), ex: 'Brackets, then the power, then multiply, then subtract.', long: true }; }],
+    [6, () => { const a = R(1, 9), b = R(2, 6), c = R(2, 6), e = pick([2, 3, 4, 6]); if ((b * c) % e) return G.ops(5); return { q: `${a} ${MINUS} ${b} × (${MINUS}${c}) ÷ ${e}`, ...N(a + b * c / e), ex: 'Minus times minus is plus.' }; }],
+    [7, () => { const a = R(-9, 9), b = R(-9, 9), c = R(-9, 9), d = R(-9, 9); return { q: `|${num(a)} ${MINUS} ${par(b)}| ${MINUS} |${num(c)} + ${par(d)}|`, ...N(Math.abs(a - b) - Math.abs(c + d)), ex: 'Work inside each absolute value first. Its result is never negative.', long: true }; }],
+    [8, () => { const a = R(2, 5), b = R(2, 9), c = R(2, 9); return { q: `${P(`(${MINUS}${a})`, 2)} ${MINUS} ${b} × [${c} ${MINUS} (${MINUS}${a})]`, ...N(a * a - b * (c + a)), long: true }; }],
+    [9, () => { const x = R(-5, 5) || 2, y = R(-5, 5) || -3; return { prompt: `x = ${num(x)}, y = ${num(y)}`, q: `${P('x', 2)} ${MINUS} 2xy + ${P('y', 2)}`, ...N((x - y) ** 2), ex: `That's (x ${MINUS} y)² = (${num(x - y)})².` }; }],
+  ]);
+
+  const SK = [
+    { id: 'add', name: 'Add & subtract', he: 'חיבור וחיסור', base: 5 },
+    { id: 'mul', name: 'Multiply', he: 'כפל', base: 6 },
+    { id: 'div', name: 'Divide', he: 'חילוק', base: 6 },
+    { id: 'sq', name: 'Squares & powers', he: 'ריבועים', base: 4 },
+    { id: 'root', name: 'Square roots', he: 'שורשים', base: 5 },
+    { id: 'simp', name: 'Simplify roots', he: 'פישוט שורשים', base: 9 },
+    { id: 'est', name: 'Estimate roots', he: 'אומדן שורשים', base: 7 },
+    { id: 'pow', name: 'Exponent rules', he: 'חוקי חזקות', base: 10 },
+    { id: 'frac', name: 'Fractions', he: 'שברים', base: 12 },
+    { id: 'conv', name: 'Fraction ↔ decimal ↔ %', he: 'המרות', base: 7 },
+    { id: 'pct', name: 'Percentages', he: 'אחוזים', base: 11 },
+    { id: 'divis', name: 'Divisibility & primes', he: 'התחלקות וראשוניים', base: 8 },
+    { id: 'avg', name: 'Averages', he: 'ממוצעים', base: 13 },
+    { id: 'comp', name: 'Compare sizes', he: 'השוואת גדלים', base: 12 },
+    { id: 'ops', name: 'Order & signs', he: 'סדר פעולות', base: 10 },
+  ];
+  const MAXL = { add: 9, mul: 10, div: 9, sq: 9, root: 9, simp: 9, est: 8, pow: 10, frac: 10, conv: 7, pct: 9, divis: 10, avg: 8, comp: 8, ops: 9 };
+  SK.forEach(s => s.max = MAXL[s.id]);
+
+  const TIPS = {
+    add: ['Round to a friendly number and fix: 487 + 296 = 487 + 300 − 4.', 'Subtract by counting up: 1000 − 627 → 3 + 70 + 300 = 373.', 'With negatives, group plus terms and minus terms first.'],
+    mul: ['Split one factor: 47 × 6 = 40 × 6 + 7 × 6.', '×5 = ×10 ÷ 2. ×25 = ×100 ÷ 4. ×125 = ×1000 ÷ 8.', 'Difference of squares: 48 × 52 = 50² − 2² = 2496.', 'Two digits ×11: 53 × 11 → 5 (5+3) 3 = 583.'],
+    div: ['÷5 = ×2 ÷ 10. ÷25 = ×4 ÷ 100. ÷0.25 = ×4.', 'Shift the decimal point in both numbers: 7.2 ÷ 0.9 = 72 ÷ 9.', 'Split the divisor: ÷12 is ÷3 then ÷4.'],
+    sq: ['Know squares to 25 and cubes to 10 by heart.', 'Ending in 5: 65² → 6 × 7 = 42, then 25 → 4225.', 'Near 50: (50 + d)² = 2500 + 100d + d².', 'Powers of 2 up to 2¹² (4096) come up a lot.'],
+    root: ['Last digit hints: a square ending in 6 has a root ending in 4 or 6.', 'Bracket it: 40² = 1600 < 1849 < 2500 = 50², and 1849 ends in 9 → 43.', '√0.0144 = 0.12: pairs of decimal places.'],
+    simp: ['Pull out the biggest square: √72 = √36·√2 = 6√2.', 'Only like roots add: 3√2 + 5√2 = 8√2, but √2 + √3 stays.', '(a + b)² = a² + 2ab + b² works with roots too.', 'Get roots out of the bottom: 6/√3 = 6√3/3 = 2√3.'],
+    est: ['Find the two squares around the number.', '√2 ≈ 1.41, √3 ≈ 1.73, √5 ≈ 2.24.', 'To compare a√b and c√d, square both.'],
+    pow: ['Same base: multiply → add exponents, divide → subtract.', 'Power of a power: multiply exponents.', 'a⁻ⁿ = 1/aⁿ and a^(m/n) = (ⁿ√a)ᵐ.', 'Rewrite 4, 8, 16, 32 as powers of 2 and 9, 27, 81 as powers of 3.', '−a² is −(a²); (−a)² is positive.'],
+    frac: ['Cancel before multiplying.', 'Dividing is multiplying by the flip.', 'Type answers as a/b, like 7/12. Any equal value counts.'],
+    conv: ['Eighths: 1/8 = 12.5%, 3/8 = 37.5%, 5/8 = 62.5%, 7/8 = 87.5%.', '1/20 = 5%, 1/25 = 4%, 1/40 = 2.5%, 1/16 = 6.25%.', '1/3 ≈ 0.333, 1/6 ≈ 0.167, 1/9 ≈ 0.111.'],
+    pct: ['10% is ÷10. Build others from 10%, 5% and 1%.', 'x% of y = y% of x: 16% of 25 = 25% of 16 = 4.', 'Percent change = change ÷ starting value.', 'Back-to-back changes multiply: +20% then −20% = 1.2 × 0.8 = 0.96 → −4%.'],
+    divis: ['3 and 9: digit sum. 4: last two digits. 11: alternating digit sum.', 'To test a prime, try primes up to its square root.', 'Number of divisors: add 1 to each prime exponent and multiply.', '1 is not prime. 2 is the only even prime.'],
+    avg: ['Sum = average × count. Most average questions are about totals.', 'Average distances from a nearby round number.', 'Consecutive numbers: the average is the middle one.'],
+    comp: ['Turn everything into decimals, or square to compare roots.', 'For 0 < x < 1: x² < x < √x.', 'For negative x, even powers are positive and 1/x is negative.'],
+    ops: ['Brackets, powers, × and ÷ left to right, then + and −.', 'Two minus signs in a row make a plus.', '|x| is the distance from 0, never negative.'],
+  };
+
+  const gen = (id, L) => {
+    const s = SK.find(k => k.id === id);
+    L = Math.max(1, Math.min(s.max, L));
+    const p = G[id](L);
+    p.skill = id; p.level = L;
+    if (p.ex == null) p.ex = '';
+    if (p.prompt == null) p.prompt = p.kind === 'mc' ? 'Choose' : 'Calculate';
+    return p;
+  };
+
+  // parse typed answer → number or NaN
+  const parse = s => {
+    s = s.replace(/−/g, '-').trim();
+    if (!s) return NaN;
+    if (/^-?\d*\.?\d+\/-?\d*\.?\d+$/.test(s)) { const [a, b] = s.split('/').map(Number); return b === 0 ? NaN : a / b; }
+    if (/^-?(\d+\.?\d*|\.\d+)$/.test(s)) return Number(s);
+    return NaN;
+  };
+  const check = (p, s) => {
+    const v = parse(s); if (isNaN(v)) return false;
+    const t = typeof p.ans === 'object' ? p.ans.n / p.ans.d : p.ans;
+    return Math.abs(v - t) <= 1e-9 * Math.max(1, Math.abs(t)) + 1e-12;
+  };
+  return { SK, TIPS, gen, parse, check, qt };
+})();
+</script>
+
+<script>
+{
+const { SK, TIPS, gen, check } = window.QM;
+const $ = id => document.getElementById(id);
+const KEY = 'qm.v1';
+const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+const fresh = () => ({ v: 1, sk: {}, days: {}, best: {}, miss: [], off: [], set: { vib: true, auto: true, len: 10 }, updated: 0 });
+let st = fresh();
+try { const raw = localStorage.getItem(KEY); if (raw) st = Object.assign(fresh(), JSON.parse(raw)); } catch (e) {}
+const skState = id => st.sk[id] || (st.sk[id] = { r: 1.5, n: 0, c: 0, t: 0 });
+
+// sync to account (private doc), localStorage first
+let db = null, docRef = null, savedThisVisit = false, writing = false, pending = false, syncTimer = null;
+const save = () => {
+  st.updated = Date.now(); savedThisVisit = true;
+  try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {}
+  clearTimeout(syncTimer); syncTimer = setTimeout(push, 2500);
+};
+const push = async () => {
+  if (!docRef) return;
+  if (writing) { pending = true; return; }
+  writing = true;
+  try { await docRef.set({ data: JSON.stringify(st), updated: st.updated }); $('syncNote').textContent = 'Synced'; } catch (e) { $('syncNote').textContent = ''; }
+  writing = false;
+  if (pending) { pending = false; push(); }
+};
+(async () => {
+  try {
+    const c = window.claude; if (!c || !c.use) return;
+    const [dbn, user] = await Promise.all([c.use('db'), c.use('user')]);
+    if (!dbn || !user) return;
+    const id = await user.id(); if (!id) return;
+    db = dbn; const ref = db.doc('data/users/' + id + '/qm');
+    const snap = await ref.get();
+    docRef = ref;
+    if (snap.exists) {
+      const d = snap.data();
+      if (d && d.updated > st.updated && !savedThisVisit && cur.mode == null) {
+        try { st = Object.assign(fresh(), JSON.parse(d.data)); localStorage.setItem(KEY, JSON.stringify(st)); renderHome(); } catch (e) {}
+      } else if (st.updated > (d.updated || 0)) push();
+    } else if (st.updated) push();
+    $('syncNote').textContent = 'Synced';
+  } catch (e) {}
+})();
+
+const show = v => { document.querySelectorAll('.view').forEach(x => x.classList.toggle('on', x.id === 'v-' + v)); };
+// ---------- export: codes, links, report ----------
+const b64u = u8 => { let b = ''; for (let i = 0; i < u8.length; i += 8192) b += String.fromCharCode.apply(null, u8.subarray(i, i + 8192)); return btoa(b).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+const unb64u = t => { t = t.replace(/-/g, '+').replace(/_/g, '/'); while (t.length % 4) t += '='; const b = atob(t); const u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; };
+const pipe = async (u8, T) => new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(new T('deflate-raw'))).arrayBuffer());
+const encodeSt = async () => {
+  const json = JSON.stringify(st);
+  try { if (window.CompressionStream) return 'QM2:' + b64u(await pipe(new TextEncoder().encode(json), CompressionStream)); } catch (e) {}
+  return 'QM1:' + btoa(unescape(encodeURIComponent(json)));
+};
+const decodeCode = async v => {
+  v = decodeURIComponent(String(v).trim()); let d;
+  if (v.startsWith('QM2:')) d = JSON.parse(new TextDecoder().decode(await pipe(unb64u(v.slice(4)), DecompressionStream)));
+  else if (v.startsWith('QM1:')) d = JSON.parse(decodeURIComponent(escape(atob(v.slice(4)))));
+  else throw 0;
+  if (!d || typeof d.sk !== 'object' || typeof d.days !== 'object') throw 0;
+  return d;
+};
+const canLink = (() => { try { return location.protocol === 'https:' && window.top === window && !/claude|anthropic/.test(location.hostname); } catch (e) { return false; } })();
+const copyText = (txt, okMsg, el) => { const fail = () => { $('bk').value = txt; $('bk').select(); el.textContent = 'Select the text in the box below and copy it.'; }; try { navigator.clipboard.writeText(txt).then(() => { el.textContent = okMsg; }, fail); } catch (e) { fail(); } };
+const shareLink = async () => {
+  const code = await encodeSt(); const el = $('lnNote');
+  if (!canLink) { $('bk').value = code; return copyText(code, 'Links work in the phone version of the app. Here, I copied your backup code instead. Paste it into Restore on the other device.', el); }
+  const url = location.origin + location.pathname + '#p=' + code;
+  if (navigator.share) { try { await navigator.share({ title: 'My quick math progress', text: 'Open this link to load my Quick math progress.', url }); el.textContent = 'Link sent.'; return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+  copyText(url, 'Link copied. Send it to yourself and open it on the other device.', el);
+};
+const summary = d => { let n = 0, days = 0; for (const k in d.days) { n += d.days[k].n || 0; if (d.days[k].n) days++; } return { n, days }; };
+const fmtDate = t => t ? new Date(t).toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : 'unknown time';
+const offerImport = d => {
+  const a = summary(d), b = summary(st);
+  $('sheetIn').innerHTML = `<h2 style="margin-top:0">Load progress from this link?</h2><p class="muted" style="margin-bottom:8px">The link has ${a.n} questions over ${a.days} day${a.days === 1 ? '' : 's'}, saved ${fmtDate(d.updated)}.</p><p class="small" style="margin-bottom:12px">${b.n ? `It replaces what's on this device now (${b.n} questions).` : 'Nothing is saved on this device yet.'}</p><div style="display:flex;gap:8px"><button class="btn2" data-close style="flex:1">Not now</button><button class="nextbtn" id="b-import" style="flex:1;margin:0">Load it</button></div>`;
+  pendingImport = d; $('sheet').classList.add('on');
+};
+let pendingImport = null, repFrom = 'set';
+const esc = x => String(x).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const renderReport = async () => {
+  const days = Object.keys(st.days).filter(k => st.days[k].n).sort().reverse();
+  let n = 0, c = 0, ms = 0; for (const k of days) { n += st.days[k].n; c += st.days[k].c; ms += st.days[k].ms; }
+  const missBy = {}; st.miss.forEach(m => { missBy[m.s] = (missBy[m.s] || 0) + 1; });
+  const code = await encodeSt();
+  const cell = (b, l) => `<div><b>${b}</b><span>${l}</span></div>`;
+  const rows = SK.map(s => { const k = st.sk[s.id] || { r: 1.5, n: 0, c: 0, t: 0 }; return `<tr><td>${esc(s.name)}${st.off.includes(s.id) ? ' <span class="sub">(off)</span>' : ''}</td><td class="n">${Math.floor(k.r)} / ${s.max}</td><td class="n">${k.n}</td><td class="n">${k.n ? Math.round(k.c / k.n * 100) + '%' : '–'}</td><td class="n">${k.c ? (k.t / k.c / 1000).toFixed(1) + ' s' : '–'}</td></tr>`; }).join('');
+  const log = days.slice(0, 90).map(k => { const d = st.days[k]; return `<tr><td>${new Date(k + 'T12:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })}</td><td class="n">${d.n}</td><td class="n">${d.n ? Math.round(d.c / d.n * 100) + '%' : '–'}</td><td class="n">${Math.round(d.ms / 60000)}</td></tr>`; }).join('');
+  const miss = SK.filter(s => missBy[s.id]).map(s => `<tr><td>${esc(s.name)}</td><td class="n">${missBy[s.id]}</td></tr>`).join('');
+  $('repBody').innerHTML = `<h1>Quick math progress</h1><div class="sub">Psychometric quick math practice · made ${fmtDate(Date.now())}</div>
+  <div class="g">${cell(n, 'questions')}${cell(n ? Math.round(c / n * 100) + '%' : '–', 'right')}${cell(Math.round(ms / 60000), 'minutes')}${cell(days.length, 'days practised')}${cell(streak(), 'day streak')}${cell((st.best.sprint60mix || 0) + ' / ' + (st.best.sprint120mix || 0), 'best 60 s / 2 min sprint')}</div>
+  <h3>Skills</h3><table><tr><th>Skill</th><th class="n">Level</th><th class="n">Answered</th><th class="n">Right</th><th class="n">Avg time</th></tr>${rows}</table>
+  <h3>Day by day</h3>${log ? `<table><tr><th>Day</th><th class="n">Questions</th><th class="n">Right</th><th class="n">Minutes</th></tr>${log}</table>${days.length > 90 ? `<p class="sub">Showing the latest 90 of ${days.length} days.</p>` : ''}` : '<p class="sub">No practice yet.</p>'}
+  <h3>Mistakes still to fix</h3>${miss ? `<table><tr><th>Skill</th><th class="n">Questions</th></tr>${miss}</table>` : '<p class="sub">None right now.</p>'}
+  <h3>Restore code</h3><p class="sub" style="margin-bottom:6px">Paste this into Settings, Restore, to bring all of this progress back.</p><div class="code">${esc(code)}</div>`;
+};
+const buzz = p => { if (st.set.vib) try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} };
+const target = (id, L) => SK.find(s => s.id === id).base * (1 + .12 * (L - 1)) * 1000;
+const lvl = id => Math.floor(skState(id).r);
+const fmtT = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+const enabled = () => SK.filter(s => !st.off.includes(s.id));
+
+// ---------- home ----------
+const dayStats = () => st.days[today()] || { n: 0, c: 0, ms: 0 };
+const streak = () => { let n = 0; const d = new Date(); if (!st.days[today()]) d.setDate(d.getDate() - 1); for (;;) { const k = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); if (st.days[k] && st.days[k].n) { n++; d.setDate(d.getDate() - 1); } else break; } return n; };
+const allAcc = () => { let n = 0, c = 0; for (const k in st.sk) { n += st.sk[k].n; c += st.sk[k].c; } return n ? Math.round(c / n * 100) + '%' : '–'; };
+const skRow = (s, opts = {}) => { const k = skState(s.id); const acc = k.n ? Math.round(k.c / k.n * 100) + '%' : '–'; const avg = k.c ? (k.t / k.c / 1000).toFixed(1) + 's' : '–'; return `<button class="sk${opts.off ? ' off' : ''}" data-sk="${s.id}"><div><span class="nm">${s.name}</span><span class="he" lang="he" dir="rtl">${s.he}</span></div><div class="lv">${Math.floor(k.r)}<span class="small">/${s.max}</span></div><div class="bar"><i style="width:${Math.min(100, (k.r - 1) / (s.max) * 100 + 4)}%"></i></div><div class="meta">${k.n ? `${k.n} done · ${acc} right · ${avg} per right answer` : 'Not tried yet'}</div></button>`; };
+const renderHome = () => {
+  $('h-streak').textContent = streak();
+  $('h-today').textContent = dayStats().n;
+  $('h-acc').textContent = allAcc();
+  $('heroMin').textContent = st.set.len;
+  document.querySelectorAll('#lenChips .chip').forEach(c => c.classList.toggle('sel', +c.dataset.m === st.set.len));
+  const tried = enabled().filter(s => skState(s.id).n > 0);
+  const weak = (tried.length >= 3 ? tried.map(s => ({ s, sc: skState(s.id).r / s.max - (skState(s.id).n ? (1 - skState(s.id).c / skState(s.id).n) : 0) })).sort((a, b) => a.sc - b.sc).slice(0, 3).map(x => x.s) : enabled().filter(s => !skState(s.id).n).slice(0, 3));
+  $('weak').innerHTML = (tried.length < 3 ? '<p class="small" style="margin-bottom:8px">Do a session or two and your weakest skills show up here. Untried ones for now:</p>' : '') + weak.map(s => skRow(s)).join('');
+  $('revNote').textContent = st.miss.length ? `${st.miss.length} to work on, with new numbers` : 'Nothing missed yet';
+  $('b-review').classList.toggle('hl', st.miss.length > 0);
+};
+
+// ---------- session engine ----------
+let cur = { mode: null };
+let tick = null;
+const pickSkill = () => {
+  if (cur.only) return cur.only;
+  if (cur.mode === 'review' && st.miss.length) { const m = st.miss[Math.floor(Math.random() * st.miss.length)]; return m.s; }
+  const list = enabled().length ? enabled() : SK;
+  const recent = cur.hist.slice(-2).map(h => h.skill);
+  const ws = list.map(s => { const k = skState(s.id); const missN = st.miss.filter(m => m.s === s.id).length; let w = 1 + (s.max - k.r) / s.max * 3 + Math.min(missN, 4) * .5 + (k.n < 5 ? 1.5 : 0); if (recent.includes(s.id)) w *= .15; return w; });
+  let t = Math.random() * ws.reduce((a, b) => a + b, 0);
+  for (let i = 0; i < list.length; i++) { t -= ws[i]; if (t <= 0) return list[i].id; }
+  return list[0].id;
+};
+const pickLevel = id => {
+  if (cur.mode === 'review') { const ms = st.miss.filter(m => m.s === id); if (ms.length) return ms[Math.floor(Math.random() * ms.length)].l; }
+  const r = skState(id).r; const j = Math.random(); return Math.floor(r) + (j < .2 ? -1 : j > .85 ? 1 : 0);
+};
+const start = (mode, opt = {}) => {
+  cur = { mode, only: opt.only || null, hist: [], dur: opt.dur || 0, t0: performance.now(), startR: {}, inp: '', locked: false };
+  SK.forEach(s => cur.startR[s.id] = skState(s.id).r);
+  show('play');
+  $('clock').textContent = cur.dur ? fmtT(cur.dur) : '';
+  clearInterval(tick); tick = setInterval(onTick, 200);
+  next();
+};
+const onTick = () => {
+  if (!cur.mode) return;
+  const now = performance.now();
+  if (cur.dur) { const left = cur.dur - (now - cur.t0); $('clock').textContent = fmtT(left); if (left <= 0) { if (cur.mode === 'sprint' || !cur.locked) return end(); cur.overtime = true; } }
+  else $('clock').textContent = fmtT(now - cur.t0);
+  if (cur.p && !cur.locked) { const T = target(cur.p.skill, cur.p.level); const f = (now - cur.qt) / T; const bar = $('tbar'); bar.style.width = Math.min(100, f * 100) + '%'; bar.classList.toggle('late', f > 1); }
+};
+let nextTo = null;
+const later = (ms) => { clearTimeout(nextTo); nextTo = setTimeout(next, ms); };
+const next = () => {
+  clearTimeout(nextTo);
+  if (!cur.mode) return;
+  if (cur.overtime && cur.mode !== 'sprint') return end();
+  if (cur.mode === 'review' && !st.miss.length && cur.hist.length) return end();
+  if (cur.mode === 'review' && cur.hist.length >= 15) return end();
+  const id = pickSkill(); const L = pickLevel(id);
+  let p; for (let i = 0; i < 5; i++) { try { p = gen(id, L); if (p && p.q != null) break; } catch (e) { p = null; } }
+  if (!p) p = gen('add', 1);
+  cur.p = p; cur.inp = ''; cur.locked = false; cur.qt = performance.now();
+  const s = SK.find(k => k.id === p.skill);
+  $('tSkill').textContent = s.name; $('tLevel').textContent = p.level;
+  $('prompt').textContent = p.prompt;
+  const qel = $('q'); qel.innerHTML = p.q || '';
+  qel.classList.toggle('long', !!p.long || (p.q || '').replace(/<[^>]+>/g, '').length > 22);
+  $('fb').innerHTML = '';
+  $('tbar').style.width = '0'; $('tbar').classList.remove('late');
+  const ab = $('ansbox'); ab.className = 'ansbox'; ab.style.display = p.kind === 'num' ? '' : 'none';
+  renderInput(); renderAns();
+  $('score').textContent = `${cur.hist.filter(h => h.ok).length} / ${cur.hist.length}`;
+};
+const renderAns = () => { const p = cur.p; $('ans').innerHTML = cur.inp ? cur.inp.replace(/-/g, '−') + (p.suffix || '') : `<span class="ph">${p.suffix ? 'answer in %' : 'type your answer'}</span>`; };
+const KEYS = ['7', '8', '9', 'del', '4', '5', '6', '/', '1', '2', '3', 'ent', '-', '0', '.'];
+const renderInput = () => {
+  const p = cur.p; const area = $('inputArea');
+  if (p.kind === 'num') {
+    area.innerHTML = `<div class="pad">${KEYS.map(k => k === 'del' ? `<button class="k fn" data-k="del" aria-label="Delete">⌫</button>` : k === 'ent' ? `<button class="k enter" data-k="ent" aria-label="Check">✓</button>` : k === '-' ? `<button class="k fn" data-k="-" aria-label="Minus">±</button>` : k === '/' ? `<button class="k fn" data-k="/" aria-label="Fraction bar">a/b</button>` : `<button class="k" data-k="${k}">${k}</button>`).join('')}</div>`;
+  } else {
+    const wide = p.opts.length === 3 || p.opts.some(o => o.replace(/<[^>]+>/g, '').length > 14);
+    area.innerHTML = `<div class="mc">${p.opts.map((o, i) => `<button class="op${wide && (p.opts.length !== 2) ? ' wide' : ''}" data-o="${i}">${o}</button>`).join('')}</div>`;
+  }
+};
+const typeKey = k => {
+  if (!cur.mode || !cur.p || cur.locked || cur.p.kind !== 'num') return;
+  if (k === 'del') cur.inp = cur.inp.slice(0, -1);
+  else if (k === 'ent') return submit();
+  else if (k === '-') cur.inp = cur.inp.startsWith('-') ? cur.inp.slice(1) : '-' + cur.inp;
+  else if (k === '/') { if (cur.inp && !cur.inp.includes('/') && !cur.inp.endsWith('-')) cur.inp += '/'; }
+  else if (k === '.') { const part = cur.inp.split('/').pop(); if (!part.includes('.')) cur.inp += (part === '' || part === '-' ? '0' : '') + '.'; }
+  else if (cur.inp.length < 12) cur.inp += k;
+  renderAns();
+  if (st.set.auto && !/[./]$/.test(cur.inp) && check(cur.p, cur.inp)) submit();
+};
+const record = ok => {
+  const p = cur.p, dt = performance.now() - cur.qt;
+  const k = skState(p.skill); const T = target(p.skill, p.level);
+  const step = k.n < 15 ? .5 : .28;
+  k.n++;
+  if (ok) { k.c++; k.t += dt; if (p.level >= Math.floor(k.r)) k.r += step * (dt < T ? 1 : dt < 2 * T ? .45 : .1); else k.r += step * .15; }
+  else { k.r -= step * 1.1; st.miss.push({ s: p.skill, l: p.level }); if (st.miss.length > 40) st.miss.shift(); }
+  if (ok && cur.mode === 'review') { const i = st.miss.findIndex(m => m.s === p.skill && m.l <= p.level); if (i >= 0) st.miss.splice(i, 1); }
+  const s = SK.find(x => x.id === p.skill);
+  k.r = Math.max(1, Math.min(s.max + .99, k.r));
+  const d = st.days[today()] || (st.days[today()] = { n: 0, c: 0, ms: 0 });
+  d.n++; if (ok) d.c++; d.ms += Math.min(dt, 60000);
+  cur.hist.push({ skill: p.skill, level: p.level, ok, dt });
+  save();
+};
+const fbCard = p => `<div class="card"><div class="h">Not quite</div><div class="a">= ${p.show}${p.suffix || ''}</div>${p.ex ? `<div class="x">${p.ex}</div>` : ''}</div>`;
+const submit = () => {
+  const p = cur.p; if (cur.locked || !cur.inp) return;
+  const ok = check(p, cur.inp); cur.locked = true; record(ok);
+  const ab = $('ansbox'); ab.classList.add(ok ? 'ok' : 'bad');
+  after(ok);
+};
+const choose = i => {
+  const p = cur.p; if (!cur.mode || !p || cur.locked) return;
+  const ok = i === p.ans; cur.locked = true; record(ok);
+  const bs = document.querySelectorAll('#inputArea .op');
+  bs[p.ans]?.classList.add('ok'); if (!ok) bs[i]?.classList.add('bad');
+  after(ok);
+};
+const after = ok => {
+  $('score').textContent = `${cur.hist.filter(h => h.ok).length} / ${cur.hist.length}`;
+  if (ok) { buzz(15); $('q').classList.remove('flash-ok'); void $('q').offsetWidth; $('q').classList.add('flash-ok'); later(380); return; }
+  buzz([40, 60, 40]);
+  if (cur.mode === 'sprint') { $('fb').innerHTML = `<div class="card"><div class="a">= ${cur.p.show}${cur.p.suffix || ''}</div></div>`; later(1300); return; }
+  $('fb').innerHTML = fbCard(cur.p);
+  $('inputArea').insertAdjacentHTML('beforeend', `<button class="nextbtn" id="b-next">Next</button>`);
+  if (cur.p.kind === 'num') { const pad = document.querySelector('#inputArea .pad'); if (pad) pad.style.display = 'none'; }
+  $('b-next').focus({ preventScroll: true });
+};
+const end = () => {
+  clearInterval(tick); clearTimeout(nextTo); const c = cur; cur = { mode: null }; if (!c.mode) return;
+  const n = c.hist.length, ok = c.hist.filter(h => h.ok).length;
+  const ms = performance.now() - c.t0;
+  let title = 'Session done', big = `${ok}<span style="font-size:24px"> / ${n}</span>`, sub = `${n ? Math.round(ok / n * 100) : 0}% right in ${fmtT(ms)}`;
+  if (c.mode === 'sprint') { const key = 'sprint' + (c.dur / 1000) + (c.only || 'mix'); const prev = st.best[key] || 0; if (ok > prev) { st.best[key] = ok; save(); } title = `${c.dur / 1000}-second sprint`; big = `${ok}`; sub = ok > prev && prev ? `New best. Old best was ${prev}.` : ok > prev ? 'Your first best score.' : `Best is ${prev}.`; }
+  if (c.mode === 'review') title = 'Mistakes review';
+  const by = {}; c.hist.forEach(h => { (by[h.skill] = by[h.skill] || { n: 0, c: 0, t: 0 }); by[h.skill].n++; if (h.ok) { by[h.skill].c++; by[h.skill].t += h.dt; } });
+  const rows = Object.entries(by).sort((a, b) => b[1].n - a[1].n).map(([id, v]) => { const s = SK.find(x => x.id === id); const d = Math.floor(skState(id).r) - Math.floor(c.startR[id]); return `<div class="r"><b>${s.name}</b><span class="${d > 0 ? 'up' : d < 0 ? 'down' : 'small'}">${d > 0 ? 'level ' + Math.floor(skState(id).r) + ' ↑' : d < 0 ? 'level ' + Math.floor(skState(id).r) + ' ↓' : 'level ' + Math.floor(skState(id).r)}</span><span class="d">${v.c} of ${v.n} right${v.c ? ' · ' + (v.t / v.c / 1000).toFixed(1) + 's each' : ''}</span></div>`; }).join('');
+  $('sumTitle').textContent = title;
+  $('sumBody').innerHTML = `<div class="bigstat"><b>${big}</b><span style="font-weight:700">${sub}</span></div>${rows ? `<div class="rows">${rows}</div>` : '<p class="muted">No answers this time.</p>'}`;
+  lastStart = c;
+  show('sum');
+};
+let lastStart = null;
+
+// ---------- skills / stats / settings ----------
+let skMode = 'practice';
+const renderSkills = () => {
+  $('skTitle').textContent = skMode === 'practice' ? 'Practise a skill' : skMode === 'sprint' ? 'Sprint: pick a skill' : 'Skills in the mix';
+  $('skHelp').textContent = skMode === 'toggle' ? 'Switch off anything you want to leave out of mixed sessions and sprints.' : 'Tap a skill to start. The switch sets whether it shows up in mixed sessions.';
+  $('skList').innerHTML = (skMode === 'sprint' ? `<button class="sk" data-sk="mix"><div><span class="nm">All switched-on skills</span></div><div class="lv">${st.best['sprint60mix'] || 0}<span class="small"> best</span></div></button>` : '') + SK.map(s => `<div class="skrow">${skRow(s, { off: st.off.includes(s.id) })}<div class="side"><button class="tog${st.off.includes(s.id) ? '' : ' on'}" data-tog="${s.id}" aria-label="Include ${s.name} in mixed sessions"></button><button class="ib" style="width:40px;height:36px;font-size:15px;font-weight:800" data-tip="${s.id}" aria-label="Tips for ${s.name}">?</button></div></div>`).join('');
+};
+const openTip = id => { const s = SK.find(x => x.id === id); $('sheetIn').innerHTML = `<h2 style="margin-top:0">${s.name} <span class="he small" lang="he" dir="rtl">${s.he}</span></h2><div class="tip"><b>Tricks</b><ul>${TIPS[id].map(t => `<li>${t}</li>`).join('')}</ul></div><p class="small" style="margin-bottom:12px">Your level: ${lvl(id)} of ${s.max}. Questions get harder as you get faster and more accurate.</p><div style="display:flex;gap:8px"><button class="btn2" data-close style="flex:1">Close</button><button class="nextbtn" style="flex:1;margin:0" data-practice="${id}">Practise</button></div>`; $('sheet').classList.add('on'); };
+const renderStats = () => {
+  const ds = []; const d = new Date(); d.setDate(d.getDate() - 6);
+  for (let i = 0; i < 7; i++) { const k = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); ds.push({ lbl: d.toLocaleDateString('en', { weekday: 'narrow' }), n: (st.days[k] || {}).n || 0 }); d.setDate(d.getDate() + 1); }
+  const mx = Math.max(10, ...ds.map(x => x.n));
+  let total = 0, mins = 0; for (const k in st.days) { total += st.days[k].n; mins += st.days[k].ms; }
+  const bests = [['sprint60mix', '60 s sprint'], ['sprint120mix', '2 min sprint']].map(([k, l]) => `<div class="stat"><b>${st.best[k] || 0}</b><span>${l} best</span></div>`).join('');
+  $('statsBody').innerHTML = `<div class="stats3" style="margin-top:8px"><div class="stat"><b>${total}</b><span>questions</span></div><div class="stat"><b>${Math.round(mins / 60000)}</b><span>minutes</span></div><div class="stat"><b>${allAcc()}</b><span>accuracy</span></div></div><h2>Last 7 days</h2><div class="days">${ds.map(x => `<div><i class="${x.n ? '' : 'z'}" style="height:${Math.max(3, x.n / mx * 70)}px"></i>${x.lbl}</div>`).join('')}</div><h2>Sprint records</h2><div class="stats3" style="grid-template-columns:repeat(2,minmax(0,1fr))">${bests}</div><h2>Every skill</h2>${SK.map(s => skRow(s, { off: st.off.includes(s.id) })).join('')}<div style="display:flex;gap:8px;margin-top:14px"><button class="btn2" id="b-report2" style="flex:1">PDF report</button><button class="btn2" id="b-link2" style="flex:1">Share link</button></div>`;
+};
+const renderSet = () => { $('t-vib').classList.toggle('on', !!st.set.vib); $('t-auto').classList.toggle('on', !!st.set.auto); };
+
+// ---------- events ----------
+document.addEventListener('click', e => {
+  const t = e.target.closest('button'); if (!t) { if (e.target.id === 'sheet') $('sheet').classList.remove('on'); return; }
+  if (t.dataset.k) return typeKey(t.dataset.k);
+  if (t.dataset.o != null) return choose(+t.dataset.o);
+  if (t.id === 'b-next') return next();
+  if (t.dataset.tog) { const id = t.dataset.tog; st.off = st.off.includes(id) ? st.off.filter(x => x !== id) : st.off.concat(id); if (st.off.length >= SK.length) st.off = st.off.filter(x => x !== id); save(); renderSkills(); return; }
+  if (t.dataset.tip) return openTip(t.dataset.tip);
+  if (t.dataset.close != null) return $('sheet').classList.remove('on');
+  if (t.dataset.practice) { $('sheet').classList.remove('on'); return start('practice', { only: t.dataset.practice }); }
+  if (t.dataset.sk) {
+    if (t.closest('#v-home') || t.closest('#v-stats')) return openTip(t.dataset.sk);
+    if (skMode === 'sprint') return start('sprint', { dur: 60000, only: t.dataset.sk === 'mix' ? null : t.dataset.sk });
+    if (skMode === 'toggle') return openTip(t.dataset.sk);
+    return start('practice', { only: t.dataset.sk });
+  }
+  if (t.dataset.back != null) { renderHome(); return show('home'); }
+  if (t.dataset.m) { st.set.len = +t.dataset.m; save(); return renderHome(); }
+  switch (t.id) {
+    case 'b-go': return start('session', { dur: st.set.len * 60000 });
+    case 'b-sprint': skMode = 'sprint'; renderSkills(); return show('skills');
+    case 'b-sprint2': return start('sprint', { dur: 120000 });
+    case 'b-practice': skMode = 'practice'; renderSkills(); return show('skills');
+    case 'b-skills2': skMode = 'toggle'; renderSkills(); return show('skills');
+    case 'b-review': return st.miss.length ? start('review') : null;
+    case 'b-end': return end();
+    case 'b-home': renderHome(); return show('home');
+    case 'b-again': { const c = lastStart; if (!c) return; return start(c.mode, { dur: c.dur, only: c.only }); }
+    case 'b-stats': renderStats(); return show('stats');
+    case 'b-set': renderSet(); $('resetConfirm').style.display = 'none'; $('bkNote').textContent = ''; $('lnNote').textContent = ''; return show('set');
+    case 't-vib': st.set.vib = !st.set.vib; save(); return renderSet();
+    case 't-auto': st.set.auto = !st.set.auto; save(); return renderSet();
+    case 'b-backup': encodeSt().then(code => { $('bk').value = code; copyText(code, 'Copied. Paste it somewhere safe.', $('bkNote')); }); return;
+    case 'b-link': shareLink(); return;
+    case 'b-report': case 'b-report2': repFrom = t.id === 'b-report' ? 'set' : 'stats'; $('repBody').innerHTML = ''; renderReport().then(() => show('rep')); return;
+    case 'b-link2': show('set'); renderSet(); shareLink(); return;
+    case 'b-repback': return show(repFrom);
+    case 'b-print': try { window.print(); } catch (e) { $('repNote').textContent = "This screen can't print here. It works in the phone version of the app."; } return;
+    case 'b-import': if (pendingImport) { st = Object.assign(fresh(), pendingImport); pendingImport = null; save(); push(); } $('sheet').classList.remove('on'); renderHome(); show('home'); return;
+    case 'b-restore': decodeCode($('bk').value).then(d => { st = Object.assign(fresh(), d); save(); push(); $('bkNote').textContent = 'Progress restored.'; $('bk').value = ''; }, () => { $('bkNote').textContent = "That code didn't work. Paste the whole code, starting with QM."; }); return;
+    case 'b-reset': $('resetConfirm').style.display = ''; return;
+    case 'b-reset-no': $('resetConfirm').style.display = 'none'; return;
+    case 'b-reset-yes': { const set = st.set; st = fresh(); st.set = set; save(); push(); renderHome(); return show('home'); }
+  }
+});
+document.addEventListener('keydown', e => {
+  if (!cur.mode || !cur.p) return;
+  if (cur.locked) { if ((e.key === 'Enter' || e.key === ' ') && $('b-next')) { e.preventDefault(); next(); } return; }
+  if (cur.p.kind === 'mc') { const i = '1234'.indexOf(e.key); if (i >= 0 && i < cur.p.opts.length) choose(i); return; }
+  const m = { Backspace: 'del', Enter: 'ent', '-': '-', '/': '/', '.': '.', ',': '.' }[e.key] || (/^\d$/.test(e.key) ? e.key : null);
+  if (m) { e.preventDefault(); typeKey(m); }
+});
+renderHome();
+if (/^#p=/.test(location.hash)) { const code = location.hash.slice(3); try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} decodeCode(code).then(offerImport, () => {}); }
+}
+</script>
+<script>
+if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) {}
+{ const n = document.getElementById('dataNote'); if (n) n.textContent = 'Progress is saved on this phone, and it works with no internet. Keep a backup code in case you clear the browser or change phones.'; }
+</script>
+</body>
+</html>
