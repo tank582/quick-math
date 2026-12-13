@@ -144,6 +144,14 @@ sup .fr{font-size:.9em}
 .course .bar{height:8px;border-radius:8px;background:rgba(27,15,11,.15);margin-top:14px;overflow:hidden}
 .course .bar i{display:block;height:100%;background:#1b0f0b;border-radius:8px}
 .course .cgo{margin-top:14px;height:48px;border-radius:14px;background:#1b0f0b;color:#fff;font-weight:800;display:grid;place-items:center}
+.crow{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;text-align:left;background:var(--s1);border-radius:16px;padding:12px 14px;margin-bottom:8px}
+.crow .sym{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-weight:800;font-size:19px;background:var(--s3);color:var(--acc2);letter-spacing:-.03em;white-space:nowrap}
+.crow.done .sym{background:var(--ok);color:#0d1f1a}
+.crow b{font-weight:700}.crow .he{color:var(--ink3);font-size:13px;margin-inline-start:6px}
+.crow .cb{height:5px;border-radius:5px;background:var(--s3);margin-top:7px;overflow:hidden}.crow .cb i{display:block;height:100%;background:var(--acc);border-radius:5px}
+.crow.done .cb i{background:var(--ok)}
+.crow .cn{font-weight:800;color:var(--ink2);font-size:14px;text-align:right}
+.course .ck{font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;opacity:.7;margin-bottom:2px}
 .lesson{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;text-align:left;background:var(--s1);border-radius:16px;padding:14px;margin-bottom:8px}
 .lesson .ln{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:var(--s3)}
 .lesson.done .ln{background:var(--ok);color:#0d1f1a}
@@ -364,82 +372,6 @@ window.QM = (() => {
 
   const G = {};
 
-  G.add = L => variant(L, [
-    [1, () => { const a = R(11, 89), b = R(11, 89); const s = Math.random() < .5; const [x, y] = s && a < b ? [b, a] : [a, b]; return { q: `${x} ${s ? MINUS : '+'} ${y}`, ...N(s ? x - y : x + y) }; }],
-    [2, () => { const a = R(120, 899), b = R(110, 899); const s = Math.random() < .5; return { q: `${a} ${s ? MINUS : '+'} ${b}`, ...N(s ? a - b : a + b), ex: 'Round one number to a hundred, then fix the difference.' }; }],
-    [3, () => { const a = R(200, 999), b = pick([99, 98, 199, 198, 299, 297, 399, 499, 999].filter(v => v < a + 400)); const s = Math.random() < .5; return { q: `${a} ${s ? MINUS : '+'} ${b}`, ...N(s ? a - b : a + b), ex: `${b} is ${Math.ceil(b / 100) * 100} ${MINUS} ${Math.ceil(b / 100) * 100 - b}. Add or take the round number, then fix.` }; }],
-    [4, () => { const a = R(1000, 9999), b = R(100, 9999); return { q: `${a} ${MINUS} ${b}`, ...N(a - b) }; }],
-    [5, () => { const a = R(11, 999) / 10, b = R(11, 999) / 100; const s = Math.random() < .5; return { q: `${num(a)} ${s ? MINUS : '+'} ${num(b)}`, ...N(rnd(s ? a - b : a + b)), ex: 'Line up the decimal points: write both with the same number of decimal places.' }; }],
-    [6, () => { const t = [R(-99, 99), R(-99, 99), R(-99, 99)]; let q = num(t[0]); let v = t[0]; for (let i = 1; i < 3; i++) { const s = Math.random() < .5; q += ` ${s ? MINUS : '+'} ${par(t[i])}`; v += s ? -t[i] : t[i]; } return { q, ...N(v), ex: 'Minus a negative is plus. Group the positives and the negatives, then subtract.' }; }],
-    [7, () => { const t = [R(100, 999), R(100, 999), R(100, 999), R(10, 99)]; return { q: `${t[0]} + ${t[1]} ${MINUS} ${t[2]} ${MINUS} ${t[3]}`, ...N(t[0] + t[1] - t[2] - t[3]) }; }],
-    [8, () => { const a = R(101, 9999) / 100, b = R(101, 9999) / 1000, c = R(11, 99) / 10; return { q: `${num(a)} ${MINUS} ${num(b)} + ${num(c)}`, ...N(rnd(a - b + c)) }; }],
-    [9, () => { const a = R(-9999, 9999) / 100, b = R(-999, 999) / 10; const s = Math.random() < .5; return { q: `${num(a)} ${s ? MINUS : '+'} ${par(b)}`, ...N(rnd(s ? a - b : a + b)) }; }],
-  ]);
-
-  G.mul = L => variant(L, [
-    [1, () => { const a = R(3, 12), b = R(3, 12); return { q: `${a} × ${b}`, ...N(a * b) }; }],
-    [2, () => { const a = R(13, 99), b = R(3, 9); return { q: `${a} × ${b}`, ...N(a * b), ex: `Split it: ${Math.floor(a / 10) * 10} × ${b} + ${a % 10} × ${b}.` }; }],
-    [3, () => { const a = R(12, 99); return { q: `${a} × 11`, ...N(a * 11), ex: 'For ×11 with two digits, add the digits and put the sum in the middle, carrying if it is 10 or more.' }; }],
-    [3, () => { const m = pick([5, 25, 50, 125]); const a = m === 125 ? 8 * R(2, 12) : m === 25 ? 4 * R(3, 30) : 2 * R(7, 60); return { q: `${a} × ${m}`, ...N(a * m), ex: m === 5 ? '×5 is ×10 then ÷2.' : m === 25 ? '×25 is ×100 then ÷4.' : m === 50 ? '×50 is ×100 then ÷2.' : '×125 is ×1000 then ÷8.' }; }],
-    [4, () => { const a = R(12, 19), b = R(12, 29); return { q: `${a} × ${b}`, ...N(a * b) }; }],
-    [5, () => { const c = pick([20, 30, 40, 50, 60, 70, 80, 90]), d = R(1, 4); return { q: `${c - d} × ${c + d}`, ...N(c * c - d * d), ex: `Difference of squares: (${c} ${MINUS} ${d})(${c} + ${d}) = ${c * c} ${MINUS} ${d * d}.` }; }],
-    [5, () => { const a = R(21, 59), b = R(21, 59); return { q: `${a} × ${b}`, ...N(a * b) }; }],
-    [6, () => { const a = R(101, 999), b = R(3, 9); return { q: `${a} × ${b}`, ...N(a * b) }; }],
-    [6, () => { const a = R(23, 99), b = R(23, 99); return { q: `${a} × ${b}`, ...N(a * b) }; }],
-    [7, () => { const a = R(88, 99), b = R(88, 99); return { q: `${a} × ${b}`, ...N(a * b), ex: `Near 100: ${a} is ${100 - a} under and ${b} is ${100 - b} under. ${a} ${MINUS} ${100 - b} = ${a + b - 100}, then ${100 - a} × ${100 - b} = ${(100 - a) * (100 - b)} for the last two digits.` }; }],
-    [7, () => { const a = R(2, 9) * pick([0.1, 0.01, 1]), b = R(2, 9) * pick([0.1, 0.01]); const A = rnd(a), B = rnd(b); return { q: `${num(A)} × ${num(B)}`, ...N(rnd(A * B)), ex: 'Multiply as whole numbers, then count the decimal places in both numbers together.' }; }],
-    [8, () => { const a = R(11, 49) / 10, b = R(11, 49) / 10; return { q: `${num(a)} × ${num(b)}`, ...N(rnd(a * b)) }; }],
-    [8, () => { const a = R(101, 399), b = R(11, 29); return { q: `${a} × ${b}`, ...N(a * b) }; }],
-    [9, () => { const a = R(2, 9), b = R(11, 99), c = pick([5, 25, 4, 8, 2]); return { q: `${a} × ${b} × ${c}`, ...N(a * b * c), ex: 'Pair the factors that make round numbers first, like 25 × 4 or 5 × 2.' }; }],
-    [10, () => { const a = R(-99, -11), b = R(11, 99) / 10; return { q: `${par(a)} × ${num(b)}`, ...N(rnd(a * b)) }; }],
-  ]);
-
-  G.div = L => variant(L, [
-    [1, () => { const b = R(3, 12), c = R(3, 12); return { q: `${b * c} ÷ ${b}`, ...N(c) }; }],
-    [2, () => { const b = R(3, 9), c = R(13, 99); return { q: `${b * c} ÷ ${b}`, ...N(c) }; }],
-    [3, () => { const b = R(11, 25), c = R(11, 40); return { q: `${b * c} ÷ ${b}`, ...N(c) }; }],
-    [4, () => { const m = pick([5, 25, 50, 125]); const c = R(3, 40) * (m === 125 ? 1 : 1); return { q: `${c * m} ÷ ${m}`, ...N(c), ex: m === 5 ? '÷5 is ×2 then ÷10.' : m === 25 ? '÷25 is ×4 then ÷100.' : m === 50 ? '÷50 is ×2 then ÷100.' : '÷125 is ×8 then ÷1000.' }; }],
-    [4, () => { const d = pick([0.5, 0.25, 0.2, 0.1, 0.05]); const a = R(3, 60); return { q: `${a} ÷ ${num(d)}`, ...N(rnd(a / d)), ex: `Dividing by ${num(d)} is multiplying by ${rnd(1 / d)}.` }; }],
-    [5, () => { const b = R(2, 9), c = R(2, 12); const sb = pick([1, 10, 100]), sa = pick([10, 100]); const B = rnd(b / sb), A = rnd(b * c / sa); return { q: `${num(A)} ÷ ${num(B)}`, ...N(rnd(A / B)), ex: 'Move the decimal point the same number of places in both numbers until the divisor is whole.' }; }],
-    [6, () => { const b = pick([12, 15, 16, 18, 24, 32, 45]), c = R(11, 99); return { q: `${b * c} ÷ ${b}`, ...N(c), ex: `Break the divisor into steps: ÷${b} is ÷${b % 3 === 0 ? 3 : 2} then ÷${b % 3 === 0 ? b / 3 : b / 2}.` }; }],
-    [7, () => { const b = pick([2, 4, 6, 8, 12]), c = R(11, 99) + pick([0.5, 0.25, 0.75]); const A = b * c; if (A % 1) return G.div(6); return { q: `${A} ÷ ${b}`, ...N(rnd(c)) }; }],
-    [8, () => { const b = R(13, 49), c = R(21, 99); return { q: `${b * c} ÷ ${b}`, ...N(c) }; }],
-    [9, () => { const a = R(2, 9) * 6, b = pick([3, 6, 9]), c = pick([4, 8, 2]); if ((a * c) % b) return G.div(8); return { q: `${a} × ${c} ÷ ${b}`, ...N(a * c / b), ex: 'Divide first where you can, then multiply.' }; }],
-  ]);
-
-  G.sq = L => variant(L, [
-    [1, () => { const n = R(2, 15); return { q: P(n, 2), ...N(n * n) }; }],
-    [2, () => { const n = R(11, 20); return { q: P(n, 2), ...N(n * n), ex: 'Memorise squares up to 20. They come up all the time.' }; }],
-    [3, () => { const n = R(1, 9) * 10 + 5; return { q: P(n, 2), ...N(n * n), ex: `Ending in 5: ${Math.floor(n / 10)} × ${Math.floor(n / 10) + 1} = ${Math.floor(n / 10) * (Math.floor(n / 10) + 1)}, then write 25.` }; }],
-    [3, () => { const n = R(2, 10); return { q: P(n, 3), ...N(n ** 3), ex: 'Know cubes 1 to 10 by heart: 8, 27, 64, 125, 216, 343, 512, 729, 1000.' }; }],
-    [4, () => { const e = R(4, 12); return { q: P(2, e), ...N(2 ** e), ex: '2¹⁰ = 1024 is the anchor. Halve or double from there.' }; }],
-    [4, () => { const n = R(21, 30); return { q: P(n, 2), ...N(n * n) }; }],
-    [5, () => { const d = R(-9, 9) || 3; const n = 50 + d; return { q: P(n, 2), ...N(n * n), ex: `Near 50: (50 ${d < 0 ? MINUS : '+'} ${Math.abs(d)})² = 2500 ${d < 0 ? MINUS : '+'} ${100 * Math.abs(d)} + ${d * d}.` }; }],
-    [5, () => { const [b, e] = pick([[3, 4], [3, 5], [3, 6], [5, 3], [5, 4], [6, 3], [4, 4], [4, 5], [7, 3]]); return { q: P(b, e), ...N(b ** e) }; }],
-    [6, () => { const n = R(31, 99); return { q: P(n, 2), ...N(n * n), ex: `(a+b)² = a² + 2ab + b²: ${Math.floor(n / 10) * 10}² + 2·${Math.floor(n / 10) * 10}·${n % 10} + ${n % 10}².` }; }],
-    [7, () => { const x = pick([0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.1, 1.2, 1.5, 2.5, 0.05, 0.12, 0.11, 0.15, 0.25]); return { q: P(num(x), 2), ...N(rnd(x * x)), ex: 'Square the digits, then double the number of decimal places.' }; }],
-    [8, () => { const n = R(2, 6); const neg = Math.random() < .5; const e = pick([3, 4, 5]); return { q: neg ? `${MINUS}${P(n, e)}` : P(`(${MINUS}${n})`, e), ...N(neg ? -(n ** e) : (-n) ** e), ex: `${MINUS}a² means ${MINUS}(a²). A negative base to an even power is positive, to an odd power negative.` }; }],
-    [8, () => { const n = R(11, 12); return { q: P(n, 3), ...N(n ** 3) }; }],
-    [9, () => { const n = R(101, 120); return { q: P(n, 2), ...N(n * n), ex: `(100 + ${n - 100})² = 10000 + ${200 * (n - 100)} + ${(n - 100) ** 2}.` }; }],
-  ]);
-
-  G.root = L => variant(L, [
-    [1, () => { const n = R(2, 12); return { q: S(n * n), ...N(n) }; }],
-    [2, () => { const n = R(11, 20); return { q: S(n * n), ...N(n) }; }],
-    [3, () => { const n = R(2, 10); return { q: S(n ** 3, 3), ...N(n) }; }],
-    [3, () => { const n = R(5, 25); return { q: S(n * n), ...N(n), ex: 'Look at the last digit and the nearest round squares you know.' }; }],
-    [4, () => { const n = R(1, 15); const sc = pick([10, 100]); const v = rnd((n * n) / (sc * sc)); return { q: S(num(v)), ...N(rnd(n / sc)), ex: 'Each pair of decimal places in the number gives one decimal place in the root.' }; }],
-    [4, () => { const n = R(21, 40); return { q: S(n * n), ...N(n) }; }],
-    [5, () => { let a = R(1, 12), b = R(2, 13); while (gcd(a, b) !== 1 || a === b) { a = R(1, 12); b = R(2, 13); } return { q: S(F(a * a, b * b)), ...N(Q(a, b)) }; }],
-    [5, () => { const n = R(2, 9) * pick([10, 100]); return { q: S(n * n), ...N(n), ex: 'Strip pairs of zeros: each 00 under the root becomes one 0 outside.' }; }],
-    [6, () => { const [b, e] = pick([[2, 10], [2, 8], [3, 6], [2, 12], [5, 4], [3, 4], [10, 6]]); return { q: S(P(b, e)), ...N(b ** (e / 2)), ex: `${S(P('a', 'n'))} = a to the power n/2.` }; }],
-    [6, () => { const n = R(41, 99); return { q: S(n * n), ...N(n), ex: 'Bracket it between round squares (e.g. 60² = 3600, 70² = 4900), then use the last digit.' }; }],
-    [7, () => { const [n, e] = pick([[2, 4], [3, 4], [5, 4], [2, 5], [3, 5], [10, 4], [2, 6], [4, 4]]); return { q: S(n ** e, e), ...N(n) }; }],
-    [8, () => { const [a, b, c] = pick([[3, 4, 5], [6, 8, 10], [5, 12, 13], [8, 15, 17], [7, 24, 25], [9, 12, 15], [20, 21, 29], [12, 16, 20]]); return { q: S(`${P(a, 2)} + ${P(b, 2)}`), ...N(c), ex: 'Pythagorean triples worth knowing: 3-4-5, 5-12-13, 8-15-17, 7-24-25.' }; }],
-    [9, () => { const n = R(2, 15); return { q: S(n * n * 4) + ' ÷ ' + S(4), ...N(n) }; }],
-    [9, () => { const n = R(1, 9); const v = rnd(n ** 3 / 1000); return { q: S(num(v), 3), ...N(rnd(n / 10)) }; }],
-  ]);
-
   // simplify radicals; values represented as a√m
   const radDistract = (a, m) => {
     const out = [];
@@ -448,111 +380,14 @@ window.QM = (() => {
     }
     return out;
   };
-  G.simp = L => variant(L, [
-    [1, () => { const m = pick([2, 3, 5]), a = R(2, 4); return { prompt: 'Simplify', q: S(a * a * m), ...MC(radH(a, m), radDistract(a, m)), ex: `${a * a * m} = ${a * a} × ${m}, and ${S(a * a)} = ${a}.` }; }],
-    [2, () => { const m = pick(sqFree.slice(0, 6)), a = R(2, 7); return { prompt: 'Simplify', q: S(a * a * m), ...MC(radH(a, m), radDistract(a, m)), ex: `Find the biggest square factor: ${a * a * m} = ${a * a} × ${m}.` }; }],
-    [3, () => { const m = pick([2, 3, 5, 6, 7]), p = R(1, 4), q2 = R(2, 5); return { prompt: 'Calculate', q: S(m * p * p) + ' × ' + S(m * q2 * q2), ...N(m * p * q2), ex: `${S('a')} × ${S('b')} = ${S('ab')} = ${S(m * m * p * p * q2 * q2)}.` }; }],
-    [4, () => { const m = pick([2, 3, 5, 6, 7]), k = R(2, 6); return { prompt: 'Calculate', q: S(m * k * k) + ' ÷ ' + S(m), ...N(k), ex: `${S('a')} ÷ ${S('b')} = ${S('a ÷ b')} = ${S(k * k)}.` }; }],
-    [5, () => { const m = pick([2, 3, 5]), p = R(1, 5), q2 = R(2, 5); const sub = Math.random() < .35 && p !== q2; const a = sub ? p - q2 : p + q2; const qq = S(m * p * p) + (sub ? ` ${MINUS} ` : ' + ') + S(m * q2 * q2); const ds = [radH(a + 1, m), radH(a - 1, m), radH(-a, m), radH(a * 2, m), S(sub ? Math.abs(m * p * p - m * q2 * q2) : m * (p * p + q2 * q2)), radH(a, m === 2 ? 3 : 2)].filter(x => x !== radH(a, m) && x !== '0' && !/^(−)?$/.test(x)); return { prompt: 'Simplify', q: qq, ...MC(radH(a, m), ds), ex: `Simplify each root first: ${radH(p, m)} ${sub ? MINUS : '+'} ${radH(q2, m)} = ${radH(a, m)}.` }; }],
-    [6, () => { const a = R(2, 6), m = pick([2, 3, 5, 7]); return { prompt: 'Calculate', q: P(`(${radH(a, m)})`, 2), ...N(a * a * m), ex: `(a${S('m')})² = a² × m = ${a * a} × ${m}.` }; }],
-    [7, () => { const m = pick([2, 3, 5, 6, 7]), c = R(1, 3); const cv = `${c * c + m} + ${radH(2 * c, m)}`; return { prompt: 'Expand', q: P(`(${S(m)} + ${c})`, 2), ...MC(cv, [`${c * c + m}`, `${c * c + m} + ${radH(c, m)}`, `${m + c} + ${radH(2 * c, m)}`, `${c * c + m * m} + ${radH(2 * c, m)}`]), ex: `(a + b)² = a² + 2ab + b² = ${m} + ${radH(2 * c, m)} + ${c * c}.` }; }],
-    [8, () => { const m = pick([2, 3, 5, 6]), k = R(1, 4) * m; const g = k / m; return { prompt: 'Simplify', q: F(k, S(m)), ...MC(radH(g, m), [radH(k, m), F(S(m), k), radH(g + 1, m), num(k)]), ex: `Multiply top and bottom by ${S(m)}: ${F(k + S(m), m)} = ${radH(g, m)}.` }; }],
-    [9, () => { const a = pick([2, 3, 5, 6, 7]), b = pick([2, 3, 5, 6, 7].filter(x => x !== a)); return { prompt: 'Calculate', q: `(${S(a)} + ${S(b)})(${S(a)} ${MINUS} ${S(b)})`, ...N(a - b), ex: `(x + y)(x ${MINUS} y) = x² ${MINUS} y² = ${a} ${MINUS} ${b}.` }; }],
-  ]);
-
-  G.est = L => variant(L, [
-    [1, () => { let n = R(2, 9), v = R(n * n + 1, (n + 1) ** 2 - 1); const opts = [n - 1, n, n + 1, n + 2].filter(x => x >= 1).map(x => `${x} and ${x + 1}`); return { prompt: 'The root is between', q: S(v), ...MC(`${n} and ${n + 1}`, shuffle(opts)), ex: `${n}² = ${n * n} < ${v} < ${(n + 1) ** 2} = ${n + 1}².` }; }],
-    [2, () => { let n = R(10, 20), v = R(n * n + 1, (n + 1) ** 2 - 1); return { prompt: 'The root is between', q: S(v), ...MC(`${n} and ${n + 1}`, [`${n - 1} and ${n}`, `${n + 1} and ${n + 2}`, `${n - 2} and ${n - 1}`, `${n + 2} and ${n + 3}`]), ex: `${n}² = ${n * n} < ${v} < ${(n + 1) ** 2} = ${n + 1}².` }; }],
-    [3, () => { let v, r; do { v = R(5, 400); r = Math.sqrt(v); } while (Math.abs(r - Math.round(r)) > .35 || Number.isInteger(r)); return { prompt: 'Nearest whole number', q: S(v), ...N(Math.round(r)), ex: `${Math.round(r)}² = ${Math.round(r) ** 2}, the closest square to ${v}.` }; }],
-    [4, () => { let a, m, c, d; do { a = R(2, 6); m = pick([2, 3, 5, 6, 7]); c = R(2, 6); d = pick([2, 3, 5, 6, 7]); } while (a * a * m === c * c * d || (a === c && m === d) || Math.abs(a * a * m - c * c * d) > 30); const x = a * a * m, y = c * c * d; return { prompt: 'Which is bigger?', q: `${radH(a, m)} &nbsp;or&nbsp; ${radH(c, d)}`, ...MCfixed([radH(a, m), radH(c, d), 'Equal'], x > y ? 0 : 1), ex: `Square both: ${x} vs ${y}.` }; }],
-    [5, () => { let n = R(2, 6), v = R(n ** 3 + 1, (n + 1) ** 3 - 1); return { prompt: 'The cube root is between', q: S(v, 3), ...MC(`${n} and ${n + 1}`, [`${n - 1} and ${n}`, `${n + 1} and ${n + 2}`, `${n + 2} and ${n + 3}`, `${n - 2} and ${n - 1}`].filter(s => !s.startsWith('0') && !s.startsWith('-'))), ex: `${n}³ = ${n ** 3} < ${v} < ${(n + 1) ** 3} = ${n + 1}³.` }; }],
-    [6, () => { let v, r; do { v = R(3, 150); r = Math.sqrt(v); } while (Number.isInteger(r)); const c = Math.round(r * 10) / 10; const steps = shuffle([-.6, -.4, .3, .5, .7, -.3]).slice(0, 3); return { prompt: 'Closest value', q: S(v), ...MC(num(c), steps.map(s => num(rnd(c + s))).filter(x => !x.startsWith(MINUS))), ex: `${num(c)}² ≈ ${num(rnd(c * c))}, close to ${v}.` }; }],
-    [7, () => { const pairs = [[2, 1.414], [3, 1.732], [5, 2.236]]; const [m, val] = pick(pairs); const a = R(2, 9); const v = Math.round(a * val * 10) / 10; return { prompt: 'Closest value', q: radH(a, m), ...MC(num(v), [num(rnd(v + .7)), num(rnd(v - .8)), num(rnd(v + 1.4)), num(rnd(a * 1.5))]), ex: `${S(2)} ≈ 1.41, ${S(3)} ≈ 1.73, ${S(5)} ≈ 2.24. So ${radH(a, m)} ≈ ${a} × ${val}.` }; }],
-    [8, () => { let a, b; do { a = R(2, 30); b = R(2, 30); } while (Math.abs(Math.sqrt(a) + Math.sqrt(b) - Math.sqrt(a + b)) < .5 || Number.isInteger(Math.sqrt(a + b))); const s = Math.sqrt(a) + Math.sqrt(b), t = Math.sqrt(a + b); return { prompt: 'Which is bigger?', q: `${S(a)} + ${S(b)} &nbsp;or&nbsp; ${S(a + b)}`, ...MCfixed([`${S(a)} + ${S(b)}`, S(a + b), 'Equal'], s > t ? 0 : 1), ex: `Square both: ${a + b} + 2${S(a * b)} vs ${a + b}. The sum of roots is always bigger.` }; }],
-  ]);
-
-  G.pow = L => variant(L, [
-    [1, () => { const [b, e] = pick([[2, 5], [2, 6], [3, 3], [3, 4], [10, 4], [5, 3], [4, 3], [7, 0], [12, 0], [9, 1], [1, 20], [10, 6]]); return { prompt: 'Calculate', q: P(b, e), ...N(b ** e), ex: e === 0 ? 'Any non-zero number to the power 0 is 1.' : '' }; }],
-    [2, () => { const [b, e] = pick([[2, 3], [2, 4], [3, 2], [5, 2], [10, 2], [10, 3], [4, 2], [2, 5], [3, 3]]); return { prompt: 'Calculate', q: P(b, MINUS + e), ...N(Q(1, b ** e)), ex: `a${'<sup>' + MINUS + 'n</sup>'} = 1 / aⁿ.` }; }],
-    [3, () => { const b = pick([2, 3, 5]); const r = R(-2, b === 2 ? 5 : 3); const x = R(3, 9), y = R(-5, 5); const z = x + y - r; return { prompt: 'Calculate', q: `${P(b, num(x))} · ${P(b, num(y))} ÷ ${P(b, num(z))}`, ...N(r >= 0 ? b ** r : Q(1, b ** -r)), ex: `Same base: add and subtract the exponents. ${x} + ${par(y)} ${MINUS} ${par(z)} = ${num(r)}.` }; }],
-    [4, () => { const b = pick([2, 3]); const p = R(2, 3), q2 = R(2, 3); const r = R(0, b === 2 ? 4 : 2); const z = p * q2 - r; return { prompt: 'Calculate', q: `${P(`(${P(b, p)})`, q2)} ÷ ${P(b, z)}`, ...N(b ** r), ex: `A power of a power multiplies: ${p} × ${q2} = ${p * q2}, then ${p * q2} ${MINUS} ${z} = ${r}.` }; }],
-    [5, () => pick([
-      () => { const a = R(2, 5), c = R(1, 2 * a); const r = 2 * a - c; return { prompt: 'Calculate', q: `${P(4, a)} ÷ ${P(2, c)}`, ...N(2 ** r), ex: `Write 4 as 2²: ${P(4, a)} = ${P(2, 2 * a)}.` }; },
-      () => { const a = R(1, 4), c = R(1, 3 * a); const r = 3 * a - c; return { prompt: 'Calculate', q: `${P(8, a)} ÷ ${P(2, c)}`, ...N(2 ** r), ex: `8 = 2³, so ${P(8, a)} = ${P(2, 3 * a)}.` }; },
-      () => { const a = R(1, 4), c = R(1, 2 * a); const r = 2 * a - c; if (r > 4) return G.pow(4); return { prompt: 'Calculate', q: `${P(9, a)} ÷ ${P(3, c)}`, ...N(3 ** r), ex: `9 = 3², so ${P(9, a)} = ${P(3, 2 * a)}.` }; },
-      () => { const a = R(1, 3); const r = 2 * a; return { prompt: 'Calculate', q: `${P(27, a)} ÷ ${P(9, a)}`, ...N(3 ** a), ex: `27 = 3³ and 9 = 3²: ${P(3, 3 * a)} ÷ ${P(3, r)}.` }; },
-    ])()],
-    [6, () => { const [b, n, d] = pick([[16, 1, 2], [25, 1, 2], [8, 1, 3], [8, 2, 3], [27, 2, 3], [16, 3, 4], [32, 2, 5], [32, 3, 5], [81, 3, 4], [64, 2, 3], [100, 3, 2], [4, 3, 2], [9, 3, 2], [125, 2, 3]]); const neg = Math.random() < .3; const root = Math.round(b ** (1 / d)); const val = root ** n; return { prompt: 'Calculate', q: P(b, (neg ? MINUS : '') + F(n, d)), ...N(neg ? Q(1, val) : val), ex: `Root first: ${S(b, d === 2 ? '' : d)} = ${root}, then to the power ${n}${neg ? ', and the minus flips it to 1 over' : ''}.` }; }],
-    [7, () => pick([
-      () => { const k = R(2, 5); const t = R(1, 3); return { prompt: 'Find x', q: `${P(2, 'x')} = ${P(4, k)} · ${P(2, t)}`, ...N(2 * k + t), ex: `${P(4, k)} = ${P(2, 2 * k)}, so x = ${2 * k} + ${t}.` }; },
-      () => { const k = R(1, 4); return { prompt: 'Find x', q: `${P(3, 'x+1')} = ${3 ** (k + 1)}`, ...N(k), ex: `${3 ** (k + 1)} = ${P(3, k + 1)}, so x + 1 = ${k + 1}.` }; },
-      () => { const [a, b, x] = pick([[9, 27, Q(3, 2)], [4, 8, Q(3, 2)], [8, 4, Q(2, 3)], [27, 9, Q(2, 3)], [16, 8, Q(3, 4)], [4, 32, Q(5, 2)], [25, 125, Q(3, 2)]]); return { prompt: 'Find x', q: `${P(a, 'x')} = ${b}`, ...N(x), ex: 'Write both sides with the same base, then compare the exponents.' }; },
-    ])()],
-    [8, () => pick([
-      () => { const n = R(2, 3), e = pick([3, 4, 5]); return { prompt: 'Calculate', q: P(`(${MINUS}${n})`, e), ...N((-n) ** e), ex: 'A negative base: even power positive, odd power negative.' }; },
-      () => { const n = R(2, 5); return { prompt: 'Calculate', q: `${MINUS}${P(n, 2)} + ${P(`(${MINUS}${n})`, 2)}`, ...N(0), ex: `${MINUS}${n}² = ${MINUS}${n * n}, but (${MINUS}${n})² = ${n * n}.` }; },
-      () => { const e = R(51, 120); return { prompt: 'Calculate', q: P(`(${MINUS}1)`, e), ...N(e % 2 ? -1 : 1) }; },
-      () => { const d = pick([2, 3]), e = pick([2, 3]); return { prompt: 'Calculate', q: P(`(${MINUS}${F(1, d)})`, MINUS + e), ...N((-d) ** e), ex: `A negative exponent flips the fraction: (${MINUS}${d})${'<sup>' + e + '</sup>'}.` }; },
-    ])()],
-    [9, () => { const [b, k] = pick([[2, 2], [3, 3], [4, 4], [5, 5], [2, 4], [3, 9]]); const e = R(3, 20); const add = b === k; const lg = Math.round(Math.log(k) / Math.log(b)); const terms = Array(Math.min(k, 5)).fill(P(b, e)); const q = k <= 5 ? terms.join(' + ') : `${k} · ${P(b, e)}`; return { prompt: 'Find x', q: `${q} = ${P(b, 'x')}`, ...N(e + lg), ex: `${k} copies of ${P(b, e)} is ${k} · ${P(b, e)}, and ${k} = ${P(b, lg)}.` }; }],
-    [10, () => { const g = R(5, 15); const cands = shuffle([[2, 6], [3, 4], [5, 2], [10, 1], [6, 2], [7, 2]]).slice(0, 4); const opts = cands.map(([b, k]) => ({ h: P(b, k * g), v: k * Math.log(b) })); if (new Set(opts.map(o => o.v.toFixed(6))).size < 4) return G.pow(9); const best = opts.reduce((a, o) => o.v > a.v ? o : a); return { prompt: 'Which is largest?', q: opts.map(o => o.h).join(', '), ...MCfixed(opts.map(o => o.h), opts.indexOf(best)), ex: `Bring them to the same exponent ${g}: compare b${'<sup>k</sup>'} for each, like ${P(2, 6)} = 64, ${P(3, 4)} = 81, ${P(5, 2)} = 25.` }; }],
-  ]);
-
   const rf = (maxD) => { const d = R(2, maxD); let n; do { n = R(1, d * 2 - 1); } while (n % d === 0); return Q(n, d); };
   const fop = (x, y, op) => op === '+' ? qa(x, y) : op === '−' ? qs(x, y) : op === '×' ? qm(x, y) : qd(x, y);
-  G.frac = L => variant(L, [
-    [1, () => { const d = R(3, 12); const a = R(1, d - 1), b = R(1, d - 1); const s = Math.random() < .4 && a > b; return { q: `${F(a, d)} ${s ? MINUS : '+'} ${F(b, d)}`, ...N(s ? Q(a - b, d) : Q(a + b, d)), ex: 'Same denominator: add or subtract the tops. Simplify at the end.' }; }],
-    [2, () => { const d = R(2, 6), m = R(2, 4); const a = R(1, d - 1), b = R(1, d * m - 1); const s = Math.random() < .4; const v = s ? qs(Q(a, d), Q(b, d * m)) : qa(Q(a, d), Q(b, d * m)); return { q: `${F(a, d)} ${s ? MINUS : '+'} ${F(b, d * m)}`, ...N(v), ex: `${F(a, d)} = ${F(a * m, d * m)}.` }; }],
-    [3, () => { let x = rf(9), y = rf(9); const s = Math.random() < .4; const v = s ? qs(x, y) : qa(x, y); return { q: `${qh(x)} ${s ? MINUS : '+'} ${qh(y)}`, ...N(v), ex: 'Use the smallest common denominator, then simplify.' }; }],
-    [4, () => { const a = R(1, 9), b = R(2, 12), c = R(1, 12), d = R(2, 9); const x = Q(a * c, b), y = Q(b * d, c * c || 1); return { q: `${qh(x)} × ${qh(y)}`, ...N(qm(x, y)), ex: 'Cancel across before you multiply: a top with the other bottom.' }; }],
-    [5, () => { const x = rf(9), y = rf(9); return { q: `${qh(x)} ÷ ${qh(y)}`, ...N(qd(x, y)), ex: 'Dividing by a fraction is multiplying by its flip.' }; }],
-    [6, () => { const ds = shuffle([2, 3, 4, 5, 6, 8]).slice(0, 3); const xs = ds.map(d => Q(R(1, d - 1), d)); const ops = [pick(['+', '−']), pick(['+', '−'])]; const v = fop(fop(xs[0], xs[1], ops[0]), xs[2], ops[1]); return { q: `${qh(xs[0])} ${ops[0] === '−' ? MINUS : '+'} ${qh(xs[1])} ${ops[1] === '−' ? MINUS : '+'} ${qh(xs[2])}`, ...N(v) }; }],
-    [7, () => { const x = rf(6), y = rf(6), z = rf(6); return { q: `${qh(x)} + ${qh(y)} × ${qh(z)}`, ...N(qa(x, qm(y, z))), ex: 'Multiply first, then add.' }; }],
-    [8, () => { let a, b; do { a = R(1, 4); b = R(2, 5); } while (a >= b || gcd(a, b) > 1); const inner = qa(Q(1), Q(a, b)); return { q: `1 ${MINUS} ${F(1, `1 + ${F(a, b)}`)}`, ...N(qs(Q(1), qd(Q(1), inner))), ex: 'Work from the inside out: the bottom first.' }; }],
-    [9, () => { const a = R(2, 6), b = R(2, 7); if (a === b) return G.frac(8); return { q: F(1, `${F(1, a)} + ${F(1, b)}`), ...N(Q(a * b, a + b)), ex: `${F(1, a)} + ${F(1, b)} = ${F(a + b, a * b)}, then flip it.` }; }],
-    [10, () => { const a = R(2, 5), b = R(2, 5); return { q: `${P(`(${F(a, b)})`, 2)} × ${F(b * b, a)}`, ...N(Q(a, 1)) }; }],
-  ]);
-
   const convPairs = L => {
     const base = [[1, 2], [1, 4], [3, 4], [1, 5], [2, 5], [3, 5], [4, 5], [1, 10], [3, 10], [7, 10], [1, 20], [3, 20]];
     const mid = [[1, 8], [3, 8], [5, 8], [7, 8], [1, 25], [4, 25], [7, 20], [9, 20], [1, 40], [11, 20]];
     const hi = [[1, 16], [3, 16], [5, 16], [3, 40], [7, 40], [1, 50], [3, 50], [1, 125], [9, 40], [13, 20]];
     return L <= 2 ? base : L <= 5 ? base.concat(mid) : base.concat(mid, hi);
   };
-  G.conv = L => variant(L, [
-    [1, () => { const [a, b] = pick(convPairs(L)); return { prompt: 'As a percent', q: F(a, b) + ' = ?%', ...N(rnd(a / b * 100), { suffix: '%' }) }; }],
-    [1, () => { const [a, b] = pick(convPairs(L)); return { prompt: 'As a decimal', q: F(a, b), ...N(rnd(a / b)), ex: b === 8 ? '1/8 = 0.125. Multiply by the top.' : '' }; }],
-    [2, () => { const [a, b] = pick(convPairs(L)); return { prompt: 'As a fraction', q: num(rnd(a / b * 100)) + '%', ...N(Q(a, b)), ex: `${num(rnd(a / b * 100))}% = ${F(num(rnd(a / b * 100)), 100)} = ${F(a, b)}.` }; }],
-    [3, () => { const [a, b] = pick(convPairs(L)); return { prompt: 'As a fraction', q: num(rnd(a / b)), ...N(Q(a, b)) }; }],
-    [6, () => { const [a, b] = pick([[1, 3], [2, 3], [1, 6], [5, 6], [1, 9], [2, 9], [1, 12], [1, 7], [1, 11]]); const v = a / b; const c = Math.round(v * 1000) / 1000; return { prompt: 'Closest value', q: F(a, b), ...MC(num(c), [num(rnd(Math.round(v * 100) / 100 + .03)), num(rnd(Math.round(v * 100) / 100 - .04)), num(Math.round(a / (b + 1) * 1000) / 1000), num(Math.round(a / (b - 1 || 2) * 1000) / 1000)].filter(x => x !== num(c))), ex: '1/3 ≈ 0.333, 1/6 ≈ 0.167, 1/7 ≈ 0.143, 1/9 ≈ 0.111, 1/11 ≈ 0.0909, 1/12 ≈ 0.083.' }; }],
-    [7, () => { const [a, b] = pick(convPairs(10)); const p = rnd(a / b * 100); const k = pick([2, 3, 4, 5]); return { prompt: 'As a percent', q: F(a * k, b * k) + ' = ?%', ...N(p, { suffix: '%' }), ex: `Simplify first: ${F(a * k, b * k)} = ${F(a, b)}.` }; }],
-  ]);
-
-  G.pct = L => variant(L, [
-    [1, () => { const p = pick([10, 20, 25, 50, 75]), y = pick([40, 60, 80, 120, 200, 240, 360, 400, 800]); return { q: `${p}% of ${y}`, ...N(p * y / 100), ex: p === 25 ? '25% is a quarter.' : p === 75 ? '75% is three quarters.' : p === 20 ? '20% is a fifth.' : '' }; }],
-    [2, () => { const p = pick([5, 15, 30, 35, 40, 45, 60, 65, 80, 90]); const y = 20 * R(2, 40); return { q: `${p}% of ${y}`, ...N(rnd(p * y / 100)), ex: `10% of ${y} is ${y / 10}. Build ${p}% from 10% and 5% pieces.` }; }],
-    [3, () => { const b = pick([20, 25, 40, 50, 80, 120, 150, 200, 250, 400]), p = pick([5, 10, 15, 20, 25, 30, 40, 60, 75, 80, 120, 150]); const a = rnd(b * p / 100); if (a % 1) return G.pct(2); return { q: `${a} is ?% of ${b}`, ...N(p, { suffix: '%' }), ex: `${F(a, b)} × 100.` }; }],
-    [4, () => { const a = pick([20, 40, 50, 60, 80, 120, 150, 200, 250]); const p = pick([10, 20, 25, 30, 40, 50, 60, 75, -10, -20, -25, -40, -50, -60, -75]); const b = rnd(a * (1 + p / 100)); if (b % 1) return G.pct(3); return { prompt: 'Percent change (a drop is negative)', q: `${a} → ${b}`, ...N(p, { suffix: '%' }), ex: `Change ÷ starting value: ${num(b - a)} ÷ ${a}. A drop is a negative percent.` }; }],
-    [5, () => { const p = pick([10, 20, 25, 50, 15, 40]); const o = 20 * R(2, 20); const n = rnd(o * (1 + p / 100)); const back = Math.random() < .5; return back ? { prompt: 'Original value', q: `After a ${p}% rise it is ${n}`, ...N(o), ex: `New = original × ${rnd(1 + p / 100)}, so divide ${n} by ${rnd(1 + p / 100)}.`, long: true } : { q: `${o} increased by ${p}%`, ...N(n) }; }],
-    [6, () => { const a = pick([10, 20, 25, 30, 40, 50]), b = pick([10, 20, 25, 30, 40, 50]); const up = pick([[1, -1], [-1, 1], [1, 1], [-1, -1]]); const net = rnd(((1 + up[0] * a / 100) * (1 + up[1] * b / 100) - 1) * 100); const w = s => s > 0 ? 'up' : 'down'; return { prompt: 'Net change, in %', q: `${w(up[0])} ${a}%, then ${w(up[1])} ${b}%`, ...N(net, { suffix: '%' }), ex: `Multiply the factors: ${rnd(1 + up[0] * a / 100)} × ${rnd(1 + up[1] * b / 100)} = ${rnd(1 + net / 100)}.`, long: true }; }],
-    [7, () => { const p = pick([10, 20, 25, 50]), q2 = pick([10, 20, 40, 50, 80]), z = pick([100, 200, 400, 500, 1000, 2000]); return { q: `${p}% of ${q2}% of ${z}`, ...N(rnd(p * q2 * z / 10000)), ex: 'Multiply the decimals: order does not matter.' }; }],
-    [8, () => { const p = pick([12.5, 37.5, 62.5, 87.5, 0.5, 2.5, 33.33]); if (p === 33.33) { const y = 3 * R(5, 60); return { q: `33⅓% of ${y}`, ...N(y / 3), ex: '33⅓% is one third.' }; } const y = p < 5 ? 200 * R(1, 10) : 8 * R(3, 30); return { q: `${num(p)}% of ${y}`, ...N(rnd(p * y / 100)), ex: '12.5% = 1/8, 37.5% = 3/8, 62.5% = 5/8, 87.5% = 7/8.' }; }],
-    [9, () => { const [up, down] = pick([[25, 20], [100, 50], [60, 37.5], [300, 75], [150, 60], [400, 80], [900, 90]]); return { prompt: `A is ${up}% more than B`, q: `B is ?% less than A`, ...N(down, { suffix: '%' }), ex: `B = A ÷ ${rnd(1 + up / 100)}, so B is ${down}% below A.`, long: true }; }],
-  ]);
-
-  G.divis = L => variant(L, [
-    [1, () => { const d = pick([2, 3, 4, 5, 6, 9]); const yes = Math.random() < .5; let n; do { n = R(100, 9999); } while ((n % d === 0) !== yes); return { prompt: `Divisible by ${d}?`, q: num(n), ...MCfixed(['Yes', 'No'], yes ? 0 : 1), ex: { 2: 'Last digit even.', 3: 'Digit sum divisible by 3.', 4: 'Last two digits divisible by 4.', 5: 'Ends in 0 or 5.', 6: 'Divisible by both 2 and 3.', 9: 'Digit sum divisible by 9.' }[d] }; }],
-    [2, () => { const yes = Math.random() < .5; let n; do { n = R(11, 99); } while (isPrime(n) !== yes || (!yes && (n % 2 === 0 || n % 5 === 0) && Math.random() < .7)); return { prompt: 'Prime?', q: num(n), ...MCfixed(['Yes', 'No'], yes ? 0 : 1), ex: 'Test the primes up to its square root: 2, 3, 5, 7.' }; }],
-    [3, () => { const g = R(2, 15), a = R(2, 9), b = R(2, 9); if (gcd(a, b) !== 1) return G.divis(3); return { prompt: 'Greatest common divisor', q: `${g * a} and ${g * b}`, ...N(g) }; }],
-    [4, () => { const a = R(4, 24), b = R(4, 24); if (a === b) return G.divis(3); return { prompt: 'Least common multiple', q: `${a} and ${b}`, ...N(lcm(a, b)), ex: `LCM = a × b ÷ GCD = ${a * b} ÷ ${gcd(a, b)}.` }; }],
-    [5, () => { const d = pick([3, 4, 5, 9, 10, 11, 25]); const n = R(1000, 99999); return { prompt: `Remainder when divided by ${d}`, q: num(n), ...N(n % d), ex: { 3: 'Remainder of the digit sum.', 9: 'Remainder of the digit sum.', 4: 'Look only at the last two digits.', 25: 'Look only at the last two digits.', 5: 'Look at the last digit.', 10: 'The last digit.', 11: 'Alternate sum of digits from the right.' }[d] }; }],
-    [6, () => { const tricky = [91, 119, 133, 143, 161, 187, 203, 209, 217, 221, 247, 253, 289, 299, 323, 341, 361, 377, 391, 403, 437]; const primes = [101, 103, 107, 109, 113, 127, 131, 137, 139, 149, 151, 157, 163, 167, 173, 179, 181, 191, 193, 197, 199, 211, 223, 227, 229, 233, 239, 241, 251, 257, 263, 269, 271, 277, 281, 283, 293]; const yes = Math.random() < .5; const n = yes ? pick(primes) : pick(tricky); return { prompt: 'Prime?', q: num(n), ...MCfixed(['Yes', 'No'], yes ? 0 : 1), ex: yes ? `No prime up to ${Math.floor(Math.sqrt(n))} divides it.` : `${n} = ${(() => { for (let i = 2; ; i++) if (n % i === 0) return i + ' × ' + n / i; })()}.` }; }],
-    [7, () => { const ps = [2, 3, 5, 7, 11, 13, 17, 19, 23]; let n = 1; const fs = []; for (let i = 0; i < R(2, 4); i++) { const p = pick(ps); fs.push(p); n *= p; } if (n > 2000 || n < 30) return G.divis(7); return { prompt: 'Largest prime factor', q: num(n), ...N(Math.max(...fs)), ex: `${n} = ${fs.sort((a, b) => a - b).join(' × ')}.` }; }],
-    [8, () => { const n = pick([12, 18, 20, 24, 28, 30, 36, 40, 45, 48, 60, 72, 84, 90, 96, 100, 108, 120, 144, 180, 200]); let c = 0; for (let i = 1; i <= n; i++) if (n % i === 0) c++; const f = {}; let m = n; for (let p = 2; m > 1; p++) while (m % p === 0) { f[p] = (f[p] || 0) + 1; m /= p; } return { prompt: 'How many divisors?', q: num(n), ...N(c), ex: `${n} = ${Object.entries(f).map(([p, e]) => e > 1 ? P(p, e) : p).join(' × ')}. Add 1 to each exponent and multiply: ${Object.values(f).map(e => e + 1).join(' × ')}.` }; }],
-    [9, () => { const sq = R(2, 12), k = pick([2, 3, 5, 6, 7, 10]); const n = sq * sq * k; return { prompt: 'Smallest k so that the product is a perfect square', q: `${n} × k`, ...N(k), ex: `${n} = ${sq * sq} × ${k}. Only ${k} lacks a pair.`, long: true }; }],
-    [10, () => { const a = pick([2, 3, 4, 5, 6]), b = pick([3, 5, 7, 9].filter(x => x !== a)); const N0 = 10 * R(5, 30); const c = Math.floor(N0 / a) + Math.floor(N0 / b) - Math.floor(N0 / lcm(a, b)); return { prompt: `From 1 to ${N0}, how many are divisible by ${a} or ${b}?`, q: `${N0}÷${a} + ${N0}÷${b} ${MINUS} ${N0}÷${lcm(a, b)}`, ...N(c), ex: `Count each, then remove the double count (multiples of ${lcm(a, b)}). Round each division down.`, long: true }; }],
-  ]);
-
   // ---------- averages: technique-based problems with a hint and worked steps ----------
   const sg = d => d > 0 ? '+' + num(d) : d < 0 ? num(d) : '0';
   const ol = a => `<ol class="wk">${a.map(x => `<li>${x}</li>`).join('')}</ol>`;
@@ -648,36 +483,1423 @@ window.QM = (() => {
   const lessonQ = (id, li, i) => { const p = LESSONS[id][li].make(i); p.skill = id; p.level = 1; if (p.ex == null) p.ex = ''; if (p.prompt == null) p.prompt = 'Calculate'; return p; };
   const lessonEx = (id, li) => lessonQ(id, li, R(0, 5));
 
-  const cmpQ = (items, prompt = 'Which is largest?', ex = '') => {
-    const vs = items.map(i => i.v);
-    if (new Set(vs.map(v => v.toFixed(7))).size < items.length) return null;
-    const big = prompt.includes('smallest') ? Math.min(...vs) : Math.max(...vs);
-    const s = shuffle(items);
-    return { prompt: 'Choose one', q: prompt, long: true, ...MCfixed(s.map(i => i.h), s.findIndex(i => i.v === big)), ex };
+  // ================= techniques for every skill: each question carries a hint and worked steps =================
+  const T = {};
+  const Bd = v => `<b>${v}</b>`;
+  const pm = s => s ? '−' : '+';
+  const sgn = x => x < 0 ? '−' : '+';
+  const pf = n => { const f = []; let m = Math.abs(n); for (let p = 2; p * p <= m; p++) while (m % p === 0) { f.push(p); m /= p; } if (m > 1) f.push(m); return f; };
+  const pfMap = n => pf(n).reduce((o, p) => (o[p] = (o[p] || 0) + 1, o), {});
+  const fct = n => Object.entries(pfMap(n)).map(([p, e]) => e > 1 ? P(p, e) : p).join(' × ');
+  const fx = (v, d) => (v < 0 ? '−' : '') + Math.abs(v).toFixed(d);
+
+  // ---------- add & subtract ----------
+  T.add = {};
+  T.add.ltr = (o = {}) => {
+    const big = !!o.big, sub = o.sub != null ? o.sub : Math.random() < .5;
+    let a, b;
+    do { a = big ? R(150, 899) : R(24, 89); b = big ? R(112, 689) : R(13, 69); if (sub && a < b) [a, b] = [b, a]; } while (a === b || b % 10 === 0 || (big && Math.floor(b / 10) % 10 === 0));
+    const parts = big ? [Math.floor(b / 100) * 100, Math.floor(b / 10) % 10 * 10, b % 10] : [Math.floor(b / 10) * 10, b % 10];
+    let run = a; const st = [];
+    parts.forEach((x, i) => { const nx = sub ? run - x : run + x; st.push(`${run} ${pm(sub)} ${x} = ${i === parts.length - 1 ? Bd(nx) : nx}.`); run = nx; });
+    return { q: `${a} ${pm(sub)} ${b}`, ...N(run),
+      hint: `Keep ${a} whole and ${sub ? 'take away' : 'add'} ${b} one place at a time, from the left: ${big ? 'hundreds, then tens, then ones' : 'tens first, then ones'}.`,
+      ex: ol([`Split ${b} into ${parts.join(' + ')}.`, ...st]) };
   };
-  const tryCmp = f => { for (let i = 0; i < 30; i++) { const r = f(); if (r) return r; } return G.comp(1); };
-  G.comp = L => variant(L, [
-    [1, () => tryCmp(() => { const a = R(2, 8); const vals = [a / 10, rnd(a / 10 + R(1, 9) / 100), rnd(a / 10 - R(1, 9) / 100), rnd(a / 10 + R(1, 9) / 1000)]; return cmpQ(vals.map(v => ({ h: num(v), v })), 'Which is largest?', 'Compare place by place from the left.'); })],
-    [2, () => tryCmp(() => { const its = Array.from({ length: 4 }, () => { const d = R(3, 12), n = R(1, d - 1); return { h: F(n, d), v: n / d }; }); return cmpQ(its, pick(['Which is largest?', 'Which is smallest?']), 'Compare each to ½, or cross-multiply pairs.'); })],
-    [3, () => tryCmp(() => { const a = R(5, 8), b = R(55, 85), c = R(55, 85), d = R(3, 5); const its = [{ h: F(a, 9), v: a / 9 }, { h: num(b / 100), v: b / 100 }, { h: c + '%', v: c / 100 }, { h: F(d, 6), v: d / 6 }]; return cmpQ(its, pick(['Which is largest?', 'Which is smallest?']), 'Turn everything into decimals.'); })],
-    [4, () => tryCmp(() => { const m = R(5, 30); const r = Math.sqrt(m); if (Number.isInteger(r)) return null; const t = Math.round(r * 10) / 10; const its = [{ h: S(m), v: r }, { h: num(rnd(t + .1)), v: rnd(t + .1) }, { h: num(rnd(t - .1)), v: rnd(t - .1) }, { h: F(Math.round(r * 3) + 1, 3), v: (Math.round(r * 3) + 1) / 3 }]; return cmpQ(its, 'Which is largest?', `Square each to compare with ${m}.`); })],
-    [5, () => tryCmp(() => { const x = pick([-0.5, -0.2, -0.8, -2, -3, -0.25]); const its = [{ h: 'x', v: x }, { h: P('x', 2), v: x * x }, { h: P('x', 3), v: x ** 3 }, { h: F(1, 'x'), v: 1 / x }]; return cmpQ(its, `If x = ${num(x)}, which is ${pick(['largest', 'smallest'])}?`, 'Plug the number in. Even powers are positive.'); })],
-    [6, () => tryCmp(() => { const x = pick([0.25, 0.5, 0.1, 0.04, 0.8, 0.36, 0.64, 0.16]); const its = [{ h: 'x', v: x }, { h: P('x', 2), v: x * x }, { h: S('x'), v: Math.sqrt(x) }, { h: F(1, 'x'), v: 1 / x }]; return cmpQ(its, `If x = ${num(x)}, which is ${pick(['largest', 'smallest'])}?`, 'Between 0 and 1: x² < x < √x < 1/x.'); })],
-    [7, () => tryCmp(() => { const g = R(5, 20); const c = shuffle([[2, 3], [3, 2], [5, 1], [6, 1], [2, 2], [7, 1], [10, 1], [3, 1]]).slice(0, 4); const its = c.map(([b, k]) => ({ h: P(b, k * g), v: k * Math.log(b) })); return cmpQ(its, 'Which is largest?', `Same exponent ${g}: compare ${c.map(([b, k]) => P(b, k)).join(', ')}.`); })],
-    [8, () => tryCmp(() => { const its = Array.from({ length: 4 }, () => { const d = R(11, 25), n = R(Math.floor(d * .6), Math.floor(d * .8)); return { h: F(n, d), v: n / d }; }); return cmpQ(its, 'Which is largest?', 'Cross-multiply two at a time: a/b > c/d when ad > bc.'); })],
+  T.add.round = (o = {}) => {
+    const big = o.big != null ? o.big : Math.random() < .6, sub = o.sub != null ? o.sub : Math.random() < .5;
+    let a, r, k, b;
+    do { r = big ? R(2, 9) * 100 : R(2, 8) * 10; k = R(1, big ? 4 : 2) * (Math.random() < .75 ? -1 : 1); b = r + k; a = big ? R(120, 980) : R(23, 97); }
+    while ((sub && a < r + (big ? 25 : 10)) || a % 10 === 0);
+    const v = sub ? a - b : a + b, mid = sub ? a - r : a + r, fix = sub ? -k : k, K = Math.abs(k);
+    const why = sub ? (k < 0 ? `You took away ${K} too many, so add ${K} back` : `You still have to take away ${K} more`) : (k < 0 ? `You added ${K} too many, so take ${K} back` : `Add the extra ${K}`);
+    return { q: `${a} ${pm(sub)} ${b}`, ...N(v),
+      hint: `${b} is close to ${r}. ${sub ? 'Subtract' : 'Add'} ${r} first, then fix the difference.`,
+      ex: ol([`${b} = ${r} ${sgn(k)} ${K}.`, `${a} ${pm(sub)} ${r} = ${mid}.`, `${why}: ${mid} ${sgn(fix)} ${K} = ${Bd(v)}.`]) };
+  };
+  T.add.countup = (o = {}) => {
+    const t = o.t || 'mid', u = t === 'small' ? 10 : 100;
+    let a, b, c1, H;
+    do {
+      if (t === 'small') { a = R(41, 99); b = R(12, a - 12); }
+      else if (t === 'mid') { a = R(301, 999); b = R(112, a - 120); }
+      else if (t === 'thou') { a = R(1, 5) * 1000; b = R(a - 900, a - 120); }
+      else { a = R(1200, 9800); b = R(150, a - 300); }
+      c1 = Math.ceil(b / u) * u; H = Math.floor(a / u) * u;
+    } while (b % u === 0 || b % 10 === 0 || (t !== 'thou' && a % u === 0) || c1 >= H);
+    const j = [c1 - b, H - c1, a - H].filter(x => x > 0);
+    const st = [`From ${b} up to ${c1} is ${c1 - b}.`, `From ${c1} up to ${H} is ${H - c1}.`];
+    if (a > H) st.push(`From ${H} up to ${a} is ${a - H}.`);
+    st.push(`Add the jumps: ${j.join(' + ')} = ${Bd(a - b)}.`);
+    return { q: `${a} − ${b}`, ...N(a - b), hint: `Count up from ${b} to ${a}: first to the next round ${u === 10 ? 'ten' : 'hundred'}, then in big jumps.`, ex: ol(st) };
+  };
+  T.add.dec = (o = {}) => {
+    let xs, ops, v;
+    do {
+      if (o.three) { xs = [R(101, 9999) / 100, R(101, 9999) / 1000, R(11, 99) / 10]; ops = ['−', '+']; }
+      else { xs = shuffle([R(11, 999) / 10, R(11, 999) / 100]); ops = [pick(['+', '−'])]; }
+      v = xs[0]; ops.forEach((op, i) => { v = op === '+' ? v + xs[i + 1] : v - xs[i + 1]; }); v = rnd(v);
+    } while (v <= 0 || xs.some(x => x % 1 === 0));
+    const d = Math.max(...xs.map(decPlaces)), m = 10 ** d, ints = xs.map(x => Math.round(x * m));
+    const qs2 = xs.map(num), pad = xs.map(x => x.toFixed(d));
+    const join = arr => arr[0] + ops.map((op, i) => ` ${op} ${arr[i + 1]}`).join('');
+    const unit = { 2: 'hundredths', 3: 'thousandths', 1: 'tenths' }[d];
+    return { q: join(qs2), ...N(v),
+      hint: `Write every number with ${d} decimal places, then work as if they were whole numbers.`,
+      ex: ol([`Same number of decimal places: ${join(pad)}.`, `Count in ${unit}: ${join(ints)} = ${Math.round(v * m)}.`, `Put the point back ${d} places from the right: ${Bd(num(v))}.`]) };
+  };
+  T.add.signs = (o = {}) => {
+    const k = o.k || 3;
+    let terms, ops, e;
+    do {
+      if (o.big) { terms = [R(100, 999), R(100, 999), R(100, 999), R(10, 99)]; ops = ['+', ...Array.from({ length: 2 }, () => pick(['+', '−']))]; ops[2] = '−'; }
+      else if (o.dec) { terms = [R(-9999, 9999) / 100, R(-999, 999) / 10]; ops = [pick(['+', '−'])]; }
+      else { terms = Array.from({ length: k }, () => R(-99, 99)); ops = Array.from({ length: k - 1 }, () => pick(['+', '−'])); }
+      e = terms.map((t, i) => i === 0 ? t : ops[i - 1] === '+' ? t : -t);
+    } while (terms.some(t => t === 0) || !e.some(x => x > 0) || !e.some(x => x < 0) || (o.dec && terms.some(t => t % 1 === 0)) || (!o.big && !terms.some((t, i) => i > 0 && t < 0) && Math.random() < .7));
+    const q = num(terms[0]) + ops.map((op, i) => ` ${op} ${par(terms[i + 1])}`).join('');
+    const plus = e.filter(x => x > 0), minus = e.filter(x => x < 0).map(x => -x);
+    const P1 = rnd(sum(plus)), M1 = rnd(sum(minus)), v = rnd(P1 - M1);
+    const st = [];
+    if (terms.some((t, i) => i > 0 && t < 0)) st.push(`Fix the double signs (− and − make +, + and − make −): ${num(e[0])}${e.slice(1).map(x => ` ${sgn(x)} ${num(Math.abs(x))}`).join('')}.`);
+    st.push(plus.length > 1 ? `Add the plus terms: ${plus.map(num).join(' + ')} = ${num(P1)}.` : `The plus term is ${num(P1)}.`);
+    st.push(minus.length > 1 ? `Add the minus terms: ${minus.map(num).join(' + ')} = ${num(M1)}.` : `The minus term is ${num(M1)}.`);
+    st.push(`${num(P1)} − ${num(M1)} = ${Bd(num(v))}.`);
+    return { q, ...N(v), long: k > 3 || o.big,
+      hint: 'Collect everything with a plus and everything with a minus, then subtract once. Minus a negative is a plus.', ex: ol(st) };
+  };
+  G.add = L => variant(L, [
+    [1, () => T.add.ltr()],
+    [2, () => T.add.ltr({ big: true })],
+    [3, () => T.add.round()],
+    [4, () => T.add.countup({ t: pick(['four', 'thou', 'mid']) })],
+    [5, () => T.add.dec()],
+    [6, () => T.add.signs()],
+    [7, () => T.add.signs({ big: true })],
+    [8, () => T.add.dec({ three: true })],
+    [9, () => T.add.signs({ dec: true })],
   ]);
 
-  G.ops = L => variant(L, [
-    [1, () => { const a = R(2, 20), b = R(2, 9), c = R(2, 9); return { q: `${a} + ${b} × ${c}`, ...N(a + b * c), ex: 'Multiply before you add.' }; }],
-    [2, () => { const a = R(20, 60), b = R(2, 9), c = R(2, 9), e = R(2, 9), d = e * R(2, 9); return { q: `${a} ${MINUS} ${b} × ${c} + ${d} ÷ ${e}`, ...N(a - b * c + d / e), long: true }; }],
-    [3, () => { const a = R(1, 9), b = R(5, 15), c = R(2, 9); return { q: `(${a} ${MINUS} ${b}) × ${c}`, ...N((a - b) * c) }; }],
-    [4, () => { const a = R(2, 6), b = R(2, 4); return { q: `${MINUS}${P(a, 2)} + ${P(`(${MINUS}${b})`, 3)}`, ...N(-(a * a) + (-b) ** 3), ex: `${MINUS}${a}² = ${MINUS}${a * a}, and (${MINUS}${b})³ = ${num((-b) ** 3)}.` }; }],
-    [5, () => { const a = R(10, 50), b = R(2, 5), c = R(1, 9), d = R(1, 9); return { q: `${a} ${MINUS} ${b} × ${P(`(${c} ${MINUS} ${d})`, 2)}`, ...N(a - b * (c - d) ** 2), ex: 'Brackets, then the power, then multiply, then subtract.', long: true }; }],
-    [6, () => { const a = R(1, 9), b = R(2, 6), c = R(2, 6), e = pick([2, 3, 4, 6]); if ((b * c) % e) return G.ops(5); return { q: `${a} ${MINUS} ${b} × (${MINUS}${c}) ÷ ${e}`, ...N(a + b * c / e), ex: 'Minus times minus is plus.' }; }],
-    [7, () => { const a = R(-9, 9), b = R(-9, 9), c = R(-9, 9), d = R(-9, 9); return { q: `|${num(a)} ${MINUS} ${par(b)}| ${MINUS} |${num(c)} + ${par(d)}|`, ...N(Math.abs(a - b) - Math.abs(c + d)), ex: 'Work inside each absolute value first. Its result is never negative.', long: true }; }],
-    [8, () => { const a = R(2, 5), b = R(2, 9), c = R(2, 9); return { q: `${P(`(${MINUS}${a})`, 2)} ${MINUS} ${b} × [${c} ${MINUS} (${MINUS}${a})]`, ...N(a * a - b * (c + a)), long: true }; }],
-    [9, () => { const x = R(-5, 5) || 2, y = R(-5, 5) || -3; return { prompt: `x = ${num(x)}, y = ${num(y)}`, q: `${P('x', 2)} ${MINUS} 2xy + ${P('y', 2)}`, ...N((x - y) ** 2), ex: `That's (x ${MINUS} y)² = (${num(x - y)})².` }; }],
+  // ---------- multiply ----------
+  T.mul = {};
+  const tableSteps = (a, b) => {
+    if (a === 10 || b === 10 || (a <= 5 && b <= 5)) return [`${a} × ${b} = ${Bd(a * b)}.`];
+    if (b === 9 || a === 9) { const o = a === 9 ? b : a; return [`× 9 is × 10 minus one more: ${o} × 10 − ${o} = ${o * 10} − ${o} = ${Bd(o * 9)}.`]; }
+    if (b >= 11 || a >= 11) { const [x, y] = b >= 11 ? [a, b] : [b, a]; return [`${y} = 10 + ${y - 10}: ${x} × 10 + ${x} × ${y - 10} = ${x * 10} + ${x * (y - 10)} = ${Bd(x * y)}.`]; }
+    if ((b >= 6 && b <= 8) || (a >= 6 && a <= 8)) { const [x, y] = b >= 6 && b <= 8 ? [a, b] : [b, a]; return [`${y} = 5 + ${y - 5}: ${x} × 5 + ${x} × ${y - 5} = ${x * 5} + ${x * (y - 5)} = ${Bd(x * y)}.`]; }
+    return [`${a} × ${b} = ${Bd(a * b)}.`];
+  };
+  T.mul.table = () => { const a = R(3, 12), b = R(3, 12); return { q: `${a} × ${b}`, ...N(a * b), hint: 'Tables up to 12 should be instant. If one is slow, build it from × 5 or × 10.', ex: ol(tableSteps(a, b)) }; };
+  T.mul.split = (o = {}) => {
+    if (o.two) {
+      let a, b; do { [a, b] = o.two === 'teen' ? [R(12, 19), R(12, 29)] : o.two === 'big' ? [R(101, 399), R(11, 29)] : [R(21, 59), R(21, 59)]; } while (b % 10 === 0 || a % 10 === 0 || a === b);
+      const bt = b - b % 10, bu = b % 10;
+      return { q: `${a} × ${b}`, ...N(a * b), hint: `Split ${b} into ${bt} + ${bu}, multiply ${a} by each part and add.`,
+        ex: ol([`${a} × ${bt} = ${a * bt}.`, `${a} × ${bu} = ${a * bu}.`, `${a * bt} + ${a * bu} = ${Bd(a * b)}.`]) };
+    }
+    let a, b; do { a = o.big ? R(101, 999) : R(13, 99); b = R(3, 9); } while (a % 10 === 0 || (o.big && Math.floor(a / 10) % 10 === 0));
+    const parts = o.big ? [a - a % 100, a % 100 - a % 10, a % 10] : [a - a % 10, a % 10];
+    const pr = parts.map(x => x * b);
+    return { q: `${a} × ${b}`, ...N(a * b), hint: `Split ${a} by place value, multiply each part by ${b}, then add.`,
+      ex: ol([`${a} = ${parts.join(' + ')}.`, ...parts.map((x, i) => `${x} × ${b} = ${pr[i]}.`), `${pr.join(' + ')} = ${Bd(a * b)}.`]) };
+  };
+  T.mul.round = (o = {}) => {
+    let a, r, k, b;
+    do { r = pick(o.big ? [20, 30, 40, 50, 60, 100, 200] : [20, 30, 40, 50, 100]); k = pick([-1, -1, -2, 1]); b = r + k; a = o.big ? R(13, 49) : R(3, 12); } while (a % 10 === 0 || (r >= 100 && a > 40));
+    const ar = a * r, ak = a * Math.abs(k);
+    return { q: Math.random() < .5 ? `${a} × ${b}` : `${b} × ${a}`, ...N(a * b), hint: `${b} is ${r} ${sgn(k)} ${Math.abs(k)}. Multiply by ${r}, then fix.`,
+      ex: ol([`${b} = ${r} ${sgn(k)} ${Math.abs(k)}.`, `${a} × ${r} = ${ar}.`, `${a} × ${Math.abs(k)} = ${ak}.`, `${ar} ${sgn(k)} ${ak} = ${Bd(a * b)}.`]) };
+  };
+  T.mul.half = (o = {}) => {
+    const t = o.t || pick(['x5', 'x25', 'x50', 'x125', 'dh']);
+    if (t === 'x5') { const a = R(13, 99); return { q: `${a} × 5`, ...N(a * 5), hint: '× 5 is the same as × 10 and then half.', ex: ol([`${a} × 10 = ${a * 10}.`, `Half of ${a * 10} is ${Bd(a * 5)}.`]) }; }
+    if (t === 'x50') { const a = R(7, 60) * 2 - (Math.random() < .3 ? 1 : 0); return { q: `${a} × 50`, ...N(a * 50), hint: '× 50 is the same as × 100 and then half.', ex: ol([`${a} × 100 = ${a * 100}.`, `Half of ${a * 100} is ${Bd(a * 50)}.`]) }; }
+    if (t === 'x25') { const a = 4 * R(3, 30); return { q: Math.random() < .5 ? `${a} × 25` : `25 × ${a}`, ...N(a * 25), hint: '× 25 is the same as ÷ 4 and then × 100.', ex: ol([`A quarter of ${a} is ${a / 4}.`, `${a / 4} × 100 = ${Bd(a * 25)}.`]) }; }
+    if (t === 'x125') { const a = 8 * R(2, 12); return { q: `${a} × 125`, ...N(a * 125), hint: '125 is 1000 ÷ 8, so divide by 8 and then × 1000.', ex: ol([`${a} ÷ 8 = ${a / 8}.`, `${a / 8} × 1000 = ${Bd(a * 125)}.`]) }; }
+    let a, b; do { a = 2 * R(6, 24); b = R(1, 9) * 10 + 5; } while (b === 5);
+    return { q: Math.random() < .5 ? `${a} × ${b}` : `${b} × ${a}`, ...N(a * b), hint: `${b} ends in 5, so doubling it gives a round number. Halve ${a} and double ${b}.`,
+      ex: ol([`Halve ${a} and double ${b}: ${a / 2} × ${2 * b}.`, `${a / 2} × ${2 * b} = ${Bd(a * b)}.`]) };
+  };
+  T.mul.e11 = () => { const a = R(12, 99); const x = Math.floor(a / 10), y = a % 10, s = x + y;
+    return { q: `${a} × 11`, ...N(a * 11), hint: 'For a two-digit number × 11, the outside digits stay and their sum goes in the middle.',
+      ex: ol([`The digits are ${x} and ${y}, and ${x} + ${y} = ${s}.`, s < 10 ? `Put ${s} between them: ${Bd(a * 11)}.` : `Put ${s % 10} in the middle and carry 1 to the ${x}: ${Bd(a * 11)}.`]) }; };
+  T.mul.mid = (o = {}) => {
+    const m = o.hard ? pick([25, 35, 45, 55, 65, 75, 85, 20, 30, 40, 50, 60, 70, 80, 90]) : pick([20, 30, 40, 50, 60, 70, 80, 90]), d = R(1, o.hard ? 5 : 4);
+    const [x, y] = Math.random() < .5 ? [m - d, m + d] : [m + d, m - d];
+    return { q: `${x} × ${y}`, ...N(m * m - d * d), hint: 'Find the number exactly halfway between them. The product is its square minus the square of the distance.',
+      ex: ol([`Halfway between them is ${m}, and each is ${d} away from it.`, `So ${x} × ${y} = ${m}² − ${d}².`, `${m * m} − ${d * d} = ${Bd(m * m - d * d)}.`]) };
+  };
+  T.mul.near100 = (o = {}) => {
+    const up = o.up != null ? o.up : Math.random() < .3; let da, db;
+    do { da = R(1, 12); db = R(1, 12); } while (da * db >= 100);
+    const a = up ? 100 + da : 100 - da, b = up ? 100 + db : 100 - db, h = up ? a + db : a - db, t = da * db, v = a * b;
+    return { q: `${a} × ${b}`, ...N(v), hint: `Both are close to 100. Use how far each one is ${up ? 'above' : 'below'} 100.`,
+      ex: ol([`${a} is ${da} ${up ? 'above' : 'below'} 100 and ${b} is ${db} ${up ? 'above' : 'below'}.`, `First part: ${a} ${up ? '+' : '−'} ${db} = ${h}.`, `Last two digits: ${da} × ${db} = ${String(t).padStart(2, '0')}.`, `Together: ${Bd(v)}.`]) };
+  };
+  T.mul.dec = (o = {}) => {
+    let ia, ib, pa, pb, neg = false;
+    if (o.t === 'small') { ia = R(2, 9); ib = R(2, 9); pa = pick([0, 1, 2]); pb = pick([1, 2]); }
+    else if (o.t === 'neg') { do { ia = R(11, 99); ib = R(11, 99); } while (ib % 10 === 0); pa = 0; pb = 1; neg = true; }
+    else { do { ia = R(11, 49); ib = R(11, 49); } while (ia % 10 === 0 || ib % 10 === 0); pa = 1; pb = 1; }
+    const A = rnd(ia / 10 ** pa), B = rnd(ib / 10 ** pb), d = pa + pb, w = ia * ib, v = rnd((neg ? -1 : 1) * w / 10 ** d);
+    const bt = ib - ib % 10;
+    const st = [`Ignore the points: ${ia} × ${ib} = ${ib >= 11 && ia >= 11 ? `${ia} × ${bt} + ${ia} × ${ib % 10} = ` : ''}${w}.`,
+      `There are ${pa} + ${pb} = ${d} decimal place${d > 1 ? 's' : ''} in the question, so move the point ${d} place${d > 1 ? 's' : ''} left: ${num(Math.abs(v))}.`];
+    if (neg) st.push(`One number is negative, so the answer is negative: ${Bd(num(v))}.`); else st[1] = st[1].replace(/: ([^:]*)\.$/, (_, x) => `: ${Bd(x)}.`);
+    return { q: `${neg ? par(-ia) : num(A)} × ${num(B)}`, ...N(v), hint: 'Multiply as whole numbers, then count the decimal places in both numbers together.', ex: ol(st) };
+  };
+  T.mul.group = () => {
+    const [p, q2] = pick([[25, 4], [5, 2], [125, 8], [50, 2], [5, 4], [25, 8], [4, 15]]); let m; do { m = R(3, 49); } while (m % 10 === 0 || m === p || m === q2);
+    const f = shuffle([p, q2, m]);
+    return { q: f.join(' × '), ...N(p * q2 * m), hint: 'Order does not matter in multiplication. Find the two numbers that make a round number together.',
+      ex: ol([`Pair ${p} with ${q2} first: ${p} × ${q2} = ${p * q2}.`, `${p * q2} × ${m} = ${Bd(p * q2 * m)}.`]) };
+  };
+  G.mul = L => variant(L, [
+    [1, () => T.mul.table()],
+    [2, () => T.mul.split()],
+    [3, () => T.mul.e11()],
+    [3, () => T.mul.half()],
+    [4, () => T.mul.split({ two: 'teen' })],
+    [4, () => T.mul.round()],
+    [5, () => T.mul.mid()],
+    [5, () => T.mul.split({ two: 'mid' })],
+    [6, () => T.mul.split({ big: true })],
+    [6, () => T.mul.round({ big: true })],
+    [7, () => T.mul.near100()],
+    [7, () => T.mul.dec({ t: 'small' })],
+    [8, () => T.mul.dec()],
+    [8, () => T.mul.split({ two: 'big' })],
+    [9, () => T.mul.group()],
+    [9, () => T.mul.mid({ hard: true })],
+    [10, () => T.mul.dec({ t: 'neg' })],
+    [10, () => T.mul.near100({ up: true })],
   ]);
+
+  // ---------- divide ----------
+  T.div = {};
+  T.div.table = () => { const b = R(3, 12), c = R(3, 12); return { q: `${b * c} ÷ ${b}`, ...N(c), hint: `Ask yourself: ${b} times what is ${b * c}?`, ex: ol([`${b} × ${c} = ${b * c}, so ${b * c} ÷ ${b} = ${Bd(c)}.`]) }; };
+  T.div.split = (o = {}) => {
+    let b, c, frac = 0;
+    do {
+      if (o.t === 'two') { b = R(13, 49); c = R(21, 99); }
+      else if (o.t === 'teen') { b = R(11, 25); c = R(11, 40); }
+      else if (o.t === 'half') { b = pick([2, 4, 6, 8, 12]); c = R(11, 99); frac = pick(b % 4 === 0 ? [0.5, 0.25, 0.75] : [0.5]); }
+      else { b = R(3, 9); c = R(13, 99); }
+    } while (c % 10 === 0 || b % 10 === 0);
+    const n = rnd(b * (c + frac)), q = rnd(c + frac), big = (c - c % 10) * b, rest = rnd(n - big);
+    return { q: `${n} ÷ ${b}`, ...N(q), hint: `Break ${n} into a chunk that ${b} goes into neatly (a round multiple of ${b}) plus what is left.`,
+      ex: ol([`${n} = ${big} + ${rest}.`, `${big} ÷ ${b} = ${c - c % 10}.`, `${rest} ÷ ${b} = ${num(rnd(rest / b))}.`, `${c - c % 10} + ${num(rnd(rest / b))} = ${Bd(num(q))}.`]) };
+  };
+  T.div.shrink = () => {
+    const [b, f1, f2] = pick([[12, 2, 6], [12, 3, 4], [15, 3, 5], [16, 2, 8], [18, 2, 9], [24, 4, 6], [24, 3, 8], [32, 4, 8], [45, 5, 9], [36, 4, 9], [14, 2, 7], [35, 5, 7], [28, 4, 7]]);
+    const c = R(11, 99), n = b * c;
+    return { q: `${n} ÷ ${b}`, ...N(c), hint: `${b} = ${f1} × ${f2}. Dividing by ${b} is dividing by ${f1} and then by ${f2}.`,
+      ex: ol([`${b} = ${f1} × ${f2}.`, `${n} ÷ ${f1} = ${n / f1}.`, `${n / f1} ÷ ${f2} = ${Bd(c)}.`]) };
+  };
+  T.div.friendly = (o = {}) => {
+    const t = o.t || pick(['5', '25', '50', '125', 'd']);
+    if (t === 'd') { const d = pick([0.5, 0.25, 0.2, 0.1, 0.05]), a = R(3, 60), m = rnd(1 / d);
+      return { q: `${a} ÷ ${num(d)}`, ...N(rnd(a / d)), hint: `How many ${num(d)}s fit in 1? Dividing by ${num(d)} is the same as multiplying by that.`,
+        ex: ol([`${num(d)} fits ${m} times into 1, so ÷ ${num(d)} is × ${m}.`, `${a} × ${m} = ${Bd(num(rnd(a / d)))}.`]) }; }
+    const m = +t, k = { 5: 2, 25: 4, 50: 2, 125: 8 }[m], z = { 5: 10, 25: 100, 50: 100, 125: 1000 }[m];
+    let n; do { n = o.dec ? R(31, 499) : R(3, 40) * m; } while (o.dec && n % m === 0);
+    const c = rnd(n / m);
+    return { q: `${num(n)} ÷ ${m}`, ...N(rnd(c)), hint: `${m} = ${z} ÷ ${k}, so dividing by ${m} is × ${k} and then ÷ ${z}.`,
+      ex: ol([`${num(n)} × ${k} = ${num(rnd(n * k))}.`, `${num(rnd(n * k))} ÷ ${z} = ${Bd(num(rnd(c)))}.`]) };
+  };
+  T.div.point = () => {
+    const b = R(2, 9), c = R(2, 12), sb = pick([1, 2]), sa = pick([1, 2, 3].filter(x => x !== sb || Math.random() < .3));
+    const B = rnd(b / 10 ** sb), A = rnd(b * c / 10 ** sa), A2 = rnd(A * 10 ** sb), v = rnd(A / B);
+    if (A2 === b * c) return { q: `${num(A)} ÷ ${num(B)}`, ...N(v), hint: 'Move the decimal point the same number of places in both numbers until the one you divide by is whole.',
+      ex: ol([`Move the point ${sb} place${sb > 1 ? 's' : ''} right in both: ${num(A2)} ÷ ${b}.`, `${num(A2)} ÷ ${b} = ${Bd(num(v))}.`]) };
+    return { q: `${num(A)} ÷ ${num(B)}`, ...N(v), hint: 'Move the decimal point the same number of places in both numbers until the one you divide by is whole.',
+      ex: ol([`Move the point ${sb} place${sb > 1 ? 's' : ''} right in both: ${num(A2)} ÷ ${b}.`, `${b * c} ÷ ${b} = ${c}, so ${num(A2)} ÷ ${b} = ${Bd(num(v))}.`]) };
+  };
+  T.div.cancel = () => {
+    let a, b, c, g1, a1, b1, c1;
+    do { b = pick([12, 18, 24, 36, 15, 21, 28, 9, 6]); a = R(2, 9) * pick([2, 3, 4, 6]); c = R(2, 16); g1 = gcd(a, b); a1 = a / g1; b1 = b / g1; }
+    while (g1 === 1 || c % b1 !== 0 || a === b);
+    c1 = c / b1;
+    const st = [`Cancel first: ${a} and ${b} share ${g1}, so ${a} ÷ ${g1} = ${a1} and ${b} ÷ ${g1} = ${b1}.`];
+    if (b1 > 1) st.push(`${c} ÷ ${b1} = ${c1}, so the ${b1} is gone too.`);
+    st.push(`${a1} × ${c1} = ${Bd(a1 * c1)}.`);
+    return { q: `${a} × ${c} ÷ ${b}`, ...N(a * c / b), hint: `Don't multiply first. Divide ${b} into the numbers you multiply, piece by piece.`, ex: ol(st) };
+  };
+  G.div = L => variant(L, [
+    [1, () => T.div.table()],
+    [2, () => T.div.split()],
+    [3, () => T.div.split({ t: 'teen' })],
+    [4, () => T.div.friendly({ t: pick(['5', '25', '50', '125']) })],
+    [4, () => T.div.friendly({ t: 'd' })],
+    [5, () => T.div.point()],
+    [6, () => T.div.shrink()],
+    [7, () => T.div.split({ t: 'half' })],
+    [7, () => T.div.friendly({ t: pick(['5', '25', '50']), dec: true })],
+    [8, () => T.div.split({ t: 'two' })],
+    [9, () => T.div.cancel()],
+  ]);
+
+
+  // ---------- squares & powers ----------
+  T.sq = {};
+  T.sq.basic = (o = {}) => {
+    const n = o.big ? R(11, 20) : R(2, 15);
+    if (n <= 10) return { q: P(n, 2), ...N(n * n), hint: 'Squares up to 20 are worth knowing by heart.', ex: ol([`${n} × ${n} = ${Bd(n * n)}.`]) };
+    return { q: P(n, 2), ...N(n * n), hint: `Squares up to 20 are worth knowing by heart. From a square you know, the next one is (n ${'−'} 1)² + (n ${'−'} 1) + n.`,
+      ex: ol([`${n - 1}² = ${(n - 1) ** 2}.`, `To go one up, add both numbers: ${(n - 1) ** 2} + ${n - 1} + ${n} = ${Bd(n * n)}.`]) };
+  };
+  T.sq.five = (o = {}) => {
+    const k = o.k || R(1, 9), n = 10 * k + 5;
+    return { q: P(n, 2), ...N(n * n), hint: 'A number ending in 5: multiply the part before the 5 by the next number up, then write 25 after it.',
+      ex: ol([`The part before the 5 is ${k}, and the next number up is ${k + 1}.`, `${k} × ${k + 1} = ${k * (k + 1)}.`, `Write 25 after it: ${Bd(n * n)}.`]) };
+  };
+  T.sq.near = (o = {}) => {
+    let n; do { n = R(o.lo || 31, o.hi || 99); } while (n % 5 === 0);
+    if (n % 10 === 5) return T.sq.five({ k: (n - 5) / 10 });
+    const d0 = n % 10, d = d0 <= 4 ? d0 : d0 - 10, r = n - d, D = Math.abs(d);
+    return { q: P(n, 2), ...N(n * n), hint: `${n} is ${r} ${sgn(d)} ${D}. Use (a ${sgn(d)} b)² = a² ${sgn(d)} 2ab + b².`,
+      ex: ol([`${n} = ${r} ${sgn(d)} ${D}.`, `${r}² = ${r * r}, 2 × ${r} × ${D} = ${2 * r * D}, ${D}² = ${D * D}.`, `${r * r} ${sgn(d)} ${2 * r * D} + ${D * D} = ${Bd(n * n)}.`]) };
+  };
+  T.sq.fifty = (o = {}) => {
+    if (o.hundred) {
+      const d = o.up ? R(1, 20) : pick([R(1, 20), -R(1, 9)]), n = 100 + d, D = Math.abs(d), h = 100 + 2 * d;
+      return { q: P(n, 2), ...N(n * n), hint: `Near 100: (100 ${sgn(d)} d)² = (100 ${sgn(d)} 2d) hundreds + d².`,
+        ex: ol([`${n} is ${D} ${d > 0 ? 'above' : 'below'} 100.`, `100 ${sgn(d)} 2 × ${D} = ${h}, so ${h * 100}.`, `${D}² = ${D * D}.`, `${h * 100} + ${D * D} = ${Bd(n * n)}.`]) };
+    }
+    let d; do { d = R(-9, 9); } while (!d);
+    const n = 50 + d, D = Math.abs(d), h = 25 + d;
+    return { q: P(n, 2), ...N(n * n), hint: `Near 50: (50 ${sgn(d)} d)² = (25 ${sgn(d)} d) hundreds + d².`,
+      ex: ol([`${n} is ${D} ${d > 0 ? 'above' : 'below'} 50.`, `25 ${sgn(d)} ${D} = ${h}, so ${h * 100}.`, `${D}² = ${D * D}.`, `${h * 100} + ${D * D} = ${Bd(n * n)}.`]) };
+  };
+  T.sq.dec = () => {
+    const x = pick([0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.1, 1.2, 1.3, 1.5, 2.5, 0.05, 0.12, 0.11, 0.15, 0.25, 0.03, 0.07, 0.13]);
+    const k = decPlaces(x), D = Math.round(x * 10 ** k), v = rnd(x * x);
+    return { q: P(num(x), 2), ...N(v), hint: 'Square the digits as a whole number, then double the number of decimal places.',
+      ex: ol([`Ignore the point: ${D}² = ${D * D}.`, `${num(x)} has ${k} decimal place${k > 1 ? 's' : ''}, so the square has ${2 * k}: ${Bd(num(v))}.`]) };
+  };
+  T.sq.pw = (o = {}) => {
+    const t = o.t || pick(['2', 'cube', '3']);
+    if (t === '2') {
+      const e = o.e || R(4, 12), a = e >= 10 ? 10 : e >= 6 ? 5 : 2, st = [`${P(2, a)} = ${e === a ? Bd(2 ** a) : 2 ** a}${a === 10 ? ', worth knowing by heart' : ''}.`];
+      for (let i = a + 1; i <= e; i++) st.push(`${P(2, i)} = ${2 ** (i - 1)} × 2 = ${i === e ? Bd(2 ** i) : 2 ** i}.`);
+      return { q: P(2, e), ...N(2 ** e), hint: '2¹⁰ = 1024 and 2⁵ = 32 are good anchors. Double from the nearest one.', ex: ol(st) };
+    }
+    if (t === 'cube') { const n = o.n || R(2, 10); return { q: P(n, 3), ...N(n ** 3), hint: 'A cube is the square times the number once more. Cubes up to 10 are worth knowing.', ex: ol([`${n}² = ${n * n}.`, `${n * n} × ${n} = ${Bd(n ** 3)}.`]) }; }
+    const [b, e] = o.be || pick([[3, 3], [3, 4], [3, 5], [3, 6], [5, 3], [5, 4], [4, 3], [4, 4], [4, 5], [6, 3], [7, 3]]);
+    const st = [`${P(b, 2)} = ${b * b}.`];
+    for (let i = 3; i <= e; i++) st.push(`${P(b, i)} = ${b ** (i - 1)} × ${b} = ${i === e ? Bd(b ** i) : b ** i}.`);
+    return { q: P(b, e), ...N(b ** e), hint: 'Start from the square and multiply by the base one step at a time.', ex: ol(st) };
+  };
+  G.sq = L => variant(L, [
+    [1, () => T.sq.basic()],
+    [2, () => T.sq.basic({ big: true })],
+    [3, () => T.sq.five()],
+    [3, () => T.sq.pw({ t: 'cube' })],
+    [4, () => T.sq.pw({ t: '2' })],
+    [4, () => T.sq.near({ lo: 21, hi: 30 })],
+    [5, () => T.sq.fifty()],
+    [5, () => T.sq.pw({ t: '3' })],
+    [6, () => T.sq.near()],
+    [7, () => T.sq.dec()],
+    [8, () => T.ops.minus({ t: 'pow' })],
+    [8, () => T.sq.pw({ t: 'cube', n: R(11, 12) })],
+    [9, () => T.sq.fifty({ hundred: true, up: true })],
+  ]);
+
+  // ---------- square roots ----------
+  T.root = {};
+  T.root.mem = (o = {}) => { const n = o.big ? R(11, 20) : R(2, 12), v = n * n;
+    return { q: S(v), ...N(n), hint: 'Which number times itself gives this? Squares up to 20 are worth knowing by heart.', ex: ol([`${n} × ${n} = ${v}, so ${S(v)} = ${Bd(n)}.`]) }; };
+  const lastSq = { 1: [1, 9], 4: [2, 8], 9: [3, 7], 6: [4, 6], 5: [5], 0: [0] };
+  T.root.bracket = (o = {}) => {
+    let n; do { n = R(o.lo || 21, o.hi || 99); } while (n % 10 === 0);
+    const v = n * n, t = Math.floor(n / 10), L = v % 10, c = lastSq[L], m5 = 10 * t + 5;
+    const st = [`${10 * t}² = ${100 * t * t} and ${10 * t + 10}² = ${100 * (t + 1) ** 2}. ${v} is between them, so the root is between ${10 * t} and ${10 * t + 10}.`];
+    if (c.length === 1) st.push(`${v} ends in 5, so the root ends in 5: ${Bd(n)}.`);
+    else st.push(`${v} ends in ${L}, so the root ends in ${c[0]} or ${c[1]}: ${10 * t + c[0]} or ${10 * t + c[1]}.`, `${m5}² = ${m5 * m5}. ${v} is ${v < m5 * m5 ? 'smaller' : 'bigger'}, so the root is ${Bd(n)}.`);
+    return { q: S(v), ...N(n), long: v > 9999, hint: `Find the two round tens it sits between, then use the last digit of ${v}.`, ex: ol(st) };
+  };
+  T.root.zeros = (o = {}) => {
+    const t = o.t || pick(['dec', 'zeros']);
+    if (t === 'cube') { const n = R(1, 9), v = rnd(n ** 3 / 1000);
+      return { q: S(num(v), 3), ...N(rnd(n / 10)), hint: 'For a cube root, count decimal places in threes: each three gives one decimal place in the answer.',
+        ex: ol([`${num(v)} = ${n ** 3} ÷ 1000.`, `${S(n ** 3, 3)} = ${n} and ${S(1000, 3)} = 10.`, `${n} ÷ 10 = ${Bd(num(n / 10))}.`]) }; }
+    if (t === 'zeros') { const m = R(2, 9), z = pick([10, 100]), v = (m * z) ** 2;
+      return { q: S(v), ...N(m * z), hint: 'Split off the zeros in pairs: every 00 under the root gives one 0 in the answer.',
+        ex: ol([`${v} = ${m * m} × ${z * z}.`, `${S(m * m)} = ${m} and ${S(z * z)} = ${z}.`, `${m} × ${z} = ${Bd(m * z)}.`]) }; }
+    let n; do { n = R(1, 15); } while (n % 10 === 0);
+    const k = pick([1, 2]), v = rnd(n * n / 100 ** k), r = rnd(n / 10 ** k);
+    return { q: S(num(v)), ...N(r), hint: 'Count the decimal places in pairs: each pair under the root gives one decimal place in the answer.',
+      ex: ol([`${num(v)} = ${n * n} ÷ ${100 ** k}.`, `${S(n * n)} = ${n} and ${S(100 ** k)} = ${10 ** k}.`, `${n} ÷ ${10 ** k} = ${Bd(num(r))}.`]) };
+  };
+  T.root.factor = (o = {}) => {
+    const t = o.t || pick(['frac', 'hide']);
+    if (t === 'frac') { let a, b; do { a = R(1, 12); b = R(2, 13); } while (gcd(a, b) !== 1 || a === b);
+      return { q: S(F(a * a, b * b)), ...N(Q(a, b)), hint: 'The root of a fraction is the root of the top over the root of the bottom.',
+        ex: ol([`${S(a * a)} = ${a} and ${S(b * b)} = ${b}.`, `So the root is ${Bd(qh(Q(a, b)))}.`]) }; }
+    const f = pick([4, 4, 9]), m = f === 4 ? R(11, 25) : R(11, 16), v = f * m * m;
+    if (m % 10 === 0 || (f * m * m) % 100 === 0) return T.root.factor(o);
+    return { q: S(v), ...N(Math.sqrt(f) * m), hint: `Too big to know by heart? Divide it by a small square like 4 or 9 and see if a square you know is left.`,
+      ex: ol([`${v} ÷ ${f} = ${m * m}, which is ${m}².`, `So ${S(v)} = ${S(f)} × ${S(m * m)} = ${Math.sqrt(f)} × ${m} = ${Bd(Math.sqrt(f) * m)}.`]) };
+  };
+  T.root.pw = (o = {}) => {
+    const t = o.t || pick(['sq', 'nth']);
+    if (t === 'cube') { const n = R(2, 10), v = n ** 3;
+      return { q: S(v, 3), ...N(n), hint: 'Cubes up to 10 are worth knowing: 8, 27, 64, 125, 216, 343, 512, 729, 1000.', ex: ol([`${n} × ${n} × ${n} = ${v}, so ${S(v, 3)} = ${Bd(n)}.`]) }; }
+    if (t === 'sq') { const [b, e] = pick([[2, 10], [2, 8], [3, 6], [2, 12], [5, 4], [3, 4], [10, 6], [2, 6], [7, 4]]), h = e / 2;
+      return { q: S(P(b, e)), ...N(b ** h), hint: 'A square root halves the exponent.', ex: ol([`${S(P(b, e))} = ${P(b, h)}, because ${P(b, h)} × ${P(b, h)} = ${P(b, e)}.`, `${P(b, h)} = ${Bd(b ** h)}.`]) }; }
+    const [n, e] = pick([[2, 4], [3, 4], [5, 4], [2, 5], [3, 5], [10, 4], [2, 6], [4, 4], [3, 3], [4, 3], [6, 3], [9, 3]]), v = n ** e;
+    return { q: S(v, e), ...N(n), hint: `Which number, multiplied by itself ${e} times, gives ${v}? Try 2, 3 and 5 first.`,
+      ex: ol([`${[...Array(e)].map(() => n).join(' × ')} = ${v}.`, `So ${S(v, e)} = ${Bd(n)}.`]) };
+  };
+  T.root.trip = () => {
+    const [[p, q2, r], k] = pick([[[3, 4, 5], 1], [[3, 4, 5], 2], [[3, 4, 5], 3], [[3, 4, 5], 4], [[5, 12, 13], 1], [[5, 12, 13], 2], [[8, 15, 17], 1], [[7, 24, 25], 1], [[20, 21, 29], 1]]);
+    const [a, b] = shuffle([k * p, k * q2]), c = k * r;
+    return { q: S(`${P(a, 2)} + ${P(b, 2)}`), ...N(c), hint: 'Look for a Pythagorean triple: 3-4-5, 5-12-13, 8-15-17, 7-24-25, or a multiple of one.',
+      ex: ol([k > 1 ? `${a} and ${b} are ${k} × ${p} and ${k} × ${q2}, from the ${p}-${q2}-${r} triple, so the root is ${k} × ${r} = ${Bd(c)}.` : `${p}-${q2}-${r} is a triple, so the root is ${Bd(c)}.`, `Check: ${a * a} + ${b * b} = ${c * c} = ${c}².`]) };
+  };
+  G.root = L => variant(L, [
+    [1, () => T.root.mem()],
+    [2, () => T.root.mem({ big: true })],
+    [3, () => T.root.pw({ t: 'cube' })],
+    [3, () => T.root.bracket({ lo: 21, hi: 29 })],
+    [4, () => T.root.zeros({ t: 'dec' })],
+    [4, () => T.root.bracket({ lo: 21, hi: 40 })],
+    [5, () => T.root.factor({ t: 'frac' })],
+    [5, () => T.root.zeros({ t: 'zeros' })],
+    [6, () => T.root.pw({ t: 'sq' })],
+    [6, () => T.root.bracket({ lo: 41, hi: 99 })],
+    [7, () => T.root.pw({ t: 'nth' })],
+    [8, () => T.root.trip()],
+    [9, () => T.root.factor({ t: 'hide' })],
+    [9, () => T.root.zeros({ t: 'cube' })],
+  ]);
+
+  // ---------- simplify roots ----------
+  T.simp = {};
+  T.simp.pull = (o = {}) => {
+    const m = o.big ? pick(sqFree.slice(0, 6)) : pick([2, 3, 5]), a = o.big ? R(2, 7) : R(2, 4), n = a * a * m;
+    return { prompt: 'Simplify', q: S(n), ...MC(radH(a, m), radDistract(a, m)), hint: `Find the biggest square that divides ${n}. Try 4, 9, 16, 25, 36, 49 and so on.`,
+      ex: ol([`The biggest square in ${n} is ${a * a}: ${n} = ${a * a} × ${m}.`, `${S(a * a)} = ${a}, so ${S(n)} = ${Bd(radH(a, m))}.`]) };
+  };
+  T.simp.muldiv = (o = {}) => {
+    const m = pick([2, 3, 5, 6, 7]);
+    if (o.t === 'div') { const k = R(2, 6);
+      return { prompt: 'Calculate', q: S(m * k * k) + ' ÷ ' + S(m), ...N(k), hint: 'Dividing roots: divide the numbers under one root.',
+        ex: ol([`${S(m * k * k)} ÷ ${S(m)} = ${S(`${m * k * k} ÷ ${m}`)} = ${S(k * k)}.`, `${S(k * k)} = ${Bd(k)}.`]) }; }
+    const p = R(1, 4), q2 = R(2, 5);
+    return { prompt: 'Calculate', q: S(m * p * p) + ' × ' + S(m * q2 * q2), ...N(m * p * q2), hint: `Simplify each root first. You should find ${S(m)} in both, and ${S(m)} × ${S(m)} = ${m}.`,
+      ex: ol([p === 1 ? `${S(m * q2 * q2)} = ${radH(q2, m)}.` : `${S(m * p * p)} = ${radH(p, m)} and ${S(m * q2 * q2)} = ${radH(q2, m)}.`, `${S(m)} × ${S(m)} = ${m}.`, `${p > 1 ? p + ' × ' : ''}${q2} × ${m} = ${Bd(m * p * q2)}.`]) };
+  };
+  T.simp.like = () => {
+    const m = pick([2, 3, 5]); let p, q2, sub;
+    do { p = R(1, 5); q2 = R(2, 5); sub = Math.random() < .35; } while (sub && p === q2);
+    const a = sub ? p - q2 : p + q2, qq = S(m * p * p) + (sub ? ' − ' : ' + ') + S(m * q2 * q2);
+    const ds = [radH(a + 1, m), radH(a - 1, m), radH(-a, m), radH(a * 2, m), S(sub ? Math.abs(m * p * p - m * q2 * q2) : m * (p * p + q2 * q2)), radH(a, m === 2 ? 3 : 2)].filter(x => x !== radH(a, m) && x !== '0' && !/^(−)?$/.test(x));
+    const st = [];
+    if (p > 1) st.push(`${S(m * p * p)} = ${radH(p, m)}.`);
+    st.push(`${S(m * q2 * q2)} = ${radH(q2, m)}.`, `Both are ${S(m)}, so ${sub ? 'subtract' : 'add'} the numbers in front: ${p} ${pm(sub)} ${q2} = ${num(a)}.`, `So the answer is ${Bd(radH(a, m))}.`);
+    return { prompt: 'Simplify', q: qq, ...MC(radH(a, m), ds), hint: 'Simplify each root first. Roots of the same number add like apples: 2 apples + 3 apples = 5 apples.', ex: ol(st) };
+  };
+  T.simp.sq = (o = {}) => {
+    const t = o.t || pick(['sq', 'exp', 'conj']);
+    if (t === 'sq') { const a = R(2, 6), m = pick([2, 3, 5, 7]);
+      return { prompt: 'Calculate', q: P(`(${radH(a, m)})`, 2), ...N(a * a * m), hint: 'Square each part: the number in front and the root.',
+        ex: ol([`(${radH(a, m)})² = ${a}² × (${S(m)})² = ${a * a} × ${m}.`, `${a * a} × ${m} = ${Bd(a * a * m)}.`]) }; }
+    if (t === 'conj') { const a = pick([2, 3, 5, 6, 7]), b = pick([2, 3, 5, 6, 7].filter(x => x !== a));
+      return { prompt: 'Calculate', q: `(${S(a)} + ${S(b)})(${S(a)} − ${S(b)})`, ...N(a - b), hint: '(x + y)(x − y) = x² − y². The roots disappear.',
+        ex: ol([`(x + y)(x − y) = x² − y², with x = ${S(a)} and y = ${S(b)}.`, `(${S(a)})² − (${S(b)})² = ${a} − ${b} = ${Bd(num(a - b))}.`]) }; }
+    const m = pick([2, 3, 5, 6, 7]), c = R(1, 3), cv = `${c * c + m} + ${radH(2 * c, m)}`;
+    return { prompt: 'Expand', q: P(`(${S(m)} + ${c})`, 2), ...MC(cv, [`${c * c + m}`, `${c * c + m} + ${radH(c, m)}`, `${m + c} + ${radH(2 * c, m)}`, `${c * c + m * m} + ${radH(2 * c, m)}`]), hint: '(a + b)² = a² + 2ab + b². Don\'t forget the middle term.',
+      ex: ol([`(a + b)² = a² + 2ab + b², with a = ${S(m)} and b = ${c}.`, `a² = ${m}, 2ab = ${radH(2 * c, m)}, b² = ${c * c}.`, `${m} + ${c * c} = ${m + c * c}, so the answer is ${Bd(cv)}.`]) };
+  };
+  T.simp.rat = () => {
+    const m = pick([2, 3, 5, 6]), g = R(1, 4), k = g * m;
+    return { prompt: 'Simplify', q: F(k, S(m)), ...MC(radH(g, m), [radH(k, m), F(S(m), k), radH(g + 1, m), num(k)]), hint: `Get the root out of the bottom: multiply the top and the bottom by ${S(m)}.`,
+      ex: ol([`Multiply top and bottom by ${S(m)}: ${F(`${k}${S(m)}`, m)}.`, `${k} ÷ ${m} = ${g}, so the answer is ${Bd(radH(g, m))}.`]) };
+  };
+  G.simp = L => variant(L, [
+    [1, () => T.simp.pull()],
+    [2, () => T.simp.pull({ big: true })],
+    [3, () => T.simp.muldiv()],
+    [4, () => T.simp.muldiv({ t: 'div' })],
+    [5, () => T.simp.like()],
+    [6, () => T.simp.sq({ t: 'sq' })],
+    [7, () => T.simp.sq({ t: 'exp' })],
+    [8, () => T.simp.rat()],
+    [9, () => T.simp.sq({ t: 'conj' })],
+  ]);
+
+  // ---------- estimate roots ----------
+  T.est = {};
+  T.est.between = (o = {}) => {
+    if (o.cube) { const n = R(2, 6), v = R(n ** 3 + 1, (n + 1) ** 3 - 1);
+      return { prompt: 'The cube root is between', q: S(v, 3), ...MC(`${n} and ${n + 1}`, [`${n - 1} and ${n}`, `${n + 1} and ${n + 2}`, `${n + 2} and ${n + 3}`, `${n - 2} and ${n - 1}`].filter(s => !s.startsWith('0') && !s.startsWith('-'))),
+        hint: 'Find the two cubes around it: 8, 27, 64, 125, 216, 343, 512.', ex: ol([`${n}³ = ${n ** 3} and ${n + 1}³ = ${(n + 1) ** 3}.`, `${n ** 3} &lt; ${v} &lt; ${(n + 1) ** 3}, so the cube root is between ${Bd(`${n} and ${n + 1}`)}.`]) }; }
+    const n = o.big ? R(10, 20) : R(2, 9), v = R(n * n + 1, (n + 1) ** 2 - 1);
+    const opts = [`${n - 1} and ${n}`, `${n + 1} and ${n + 2}`, `${n - 2} and ${n - 1}`, `${n + 2} and ${n + 3}`].filter(s => !s.startsWith('0') && !s.startsWith('-'));
+    return { prompt: 'The root is between', q: S(v), ...MC(`${n} and ${n + 1}`, opts), hint: 'Find the two squares you know on either side of the number.',
+      ex: ol([`${n}² = ${n * n} and ${n + 1}² = ${(n + 1) ** 2}.`, `${n * n} &lt; ${v} &lt; ${(n + 1) ** 2}, so ${S(v)} is between ${Bd(`${n} and ${n + 1}`)}.`]) };
+  };
+  T.est.nearest = () => {
+    let v, r; do { v = R(5, 400); r = Math.sqrt(v); } while (Math.abs(r - Math.round(r)) > .35 || Number.isInteger(r));
+    const n = Math.floor(r), lo = n * n, hi = (n + 1) ** 2, a = Math.round(r);
+    return { prompt: 'Nearest whole number', q: S(v), ...N(a), hint: 'Find the squares on either side and see which one the number is closer to.',
+      ex: ol([`${n}² = ${lo} and ${n + 1}² = ${hi}.`, `${v} is ${v - lo} above ${lo} and ${hi - v} below ${hi}.`, `It is closer to ${a}², so the nearest whole number is ${Bd(a)}.`]) };
+  };
+  T.est.close = () => {
+    let v, n, d, ap, c, sh;
+    do { v = R(10, 150); n = Math.round(Math.sqrt(v)); d = v - n * n; sh = rnd(Math.round(Math.abs(d) / (2 * n) * 100) / 100); ap = rnd(n + Math.sign(d) * sh); c = Math.round(Math.sqrt(v) * 10) / 10; }
+    while (d === 0 || Math.round(ap * 10) / 10 !== c || Math.abs(ap - c) > .045);
+    const aps = num(ap);
+    const ds = shuffle([-.6, -.4, .3, .5, .7, -.3]).map(s => num(rnd(c + s))).filter(x => !x.startsWith('−') && x !== '0');
+    return { prompt: 'Closest value', q: S(v), ...MC(num(c), ds), hint: 'Start from the nearest square you know. The root moves by about the difference ÷ (2 × that root).',
+      ex: ol([`The nearest square is ${n}² = ${n * n}, and ${v} is ${Math.abs(d)} ${d > 0 ? 'more' : 'less'}.`, `So the root is about ${n} ${sgn(d)} ${Math.abs(d)} ÷ ${2 * n} ≈ ${n} ${sgn(d)} ${num(sh)} = ${aps}.`, `The closest value is ${Bd(num(c))}.`]) };
+  };
+  T.est.known = () => {
+    const [m, val] = pick([[2, 1.414], [3, 1.732], [5, 2.236]]); let a, v;
+    do { a = R(2, 9); v = Math.round(a * Math.sqrt(m) * 10) / 10; } while (Math.round(a * val * 10) / 10 !== v);
+    return { prompt: 'Closest value', q: radH(a, m), ...MC(num(v), [num(rnd(v + .7)), num(rnd(v - .8)), num(rnd(v + 1.4)), num(rnd(a * 1.5))]), hint: `${S(2)} ≈ 1.41, ${S(3)} ≈ 1.73, ${S(5)} ≈ 2.24. Multiply by the number in front.`,
+      ex: ol([`${S(m)} ≈ ${val}.`, `${a} × ${val} ≈ ${num(rnd(Math.round(a * val * 100) / 100))}, so the closest value is ${Bd(num(v))}.`]) };
+  };
+  T.est.cmp = (o = {}) => {
+    if (o.t === 'sum') {
+      let a, b; do { a = R(2, 30); b = R(2, 30); } while (Math.abs(Math.sqrt(a) + Math.sqrt(b) - Math.sqrt(a + b)) < .5 || Number.isInteger(Math.sqrt(a + b)) || Number.isInteger(Math.sqrt(a * b)));
+      const A1 = `${S(a)} + ${S(b)}`, B1 = S(a + b), opts = Math.random() < .5 ? [A1, B1, 'Equal'] : [B1, A1, 'Equal'];
+      return { prompt: 'Which is bigger?', q: `${A1} &nbsp;or&nbsp; ${B1}`, ...MCfixed(opts, opts.indexOf(A1)), hint: 'Square both sides and compare.',
+        ex: ol([`(${A1})² = ${a} + ${b} + 2${S(a * b)} = ${a + b} + 2${S(a * b)}.`, `(${B1})² = ${a + b}.`, `The first has the extra 2${S(a * b)}, so ${Bd(A1)} is bigger.`]) };
+    }
+    let a, m, c, d; do { a = R(2, 6); m = pick([2, 3, 5, 6, 7]); c = R(2, 6); d = pick([2, 3, 5, 6, 7]); } while (a * a * m === c * c * d || Math.abs(a * a * m - c * c * d) > 30);
+    const x = a * a * m, y = c * c * d, opts = [radH(a, m), radH(c, d), 'Equal'];
+    return { prompt: 'Which is bigger?', q: `${radH(a, m)} &nbsp;or&nbsp; ${radH(c, d)}`, ...MCfixed(opts, x > y ? 0 : 1), hint: 'Square both: the number in front gets squared and the root goes away.',
+      ex: ol([`(${radH(a, m)})² = ${a * a} × ${m} = ${x}.`, `(${radH(c, d)})² = ${c * c} × ${d} = ${y}.`, `${Math.max(x, y)} &gt; ${Math.min(x, y)}, so ${Bd(x > y ? radH(a, m) : radH(c, d))} is bigger.`]) };
+  };
+  G.est = L => variant(L, [
+    [1, () => T.est.between()],
+    [2, () => T.est.between({ big: true })],
+    [3, () => T.est.nearest()],
+    [4, () => T.est.cmp()],
+    [5, () => T.est.between({ cube: true })],
+    [6, () => T.est.close()],
+    [7, () => T.est.known()],
+    [8, () => T.est.cmp({ t: 'sum' })],
+  ]);
+
+  // ---------- exponent rules ----------
+  T.pow = {};
+  T.pow.zn = (o = {}) => {
+    const t = o.t || pick(['pos', 'neg']);
+    if (t === 'pos') { const [b, e] = pick([[2, 5], [2, 6], [3, 3], [3, 4], [10, 4], [5, 3], [4, 3], [7, 0], [12, 0], [9, 1], [1, 20], [10, 6], [15, 0], [1, 7]]);
+      const why = e === 0 ? `Any number except 0 to the power 0 is 1: ${Bd(1)}.` : b === 1 ? `1 to any power is still 1: ${Bd(1)}.` : e === 1 ? `To the power 1 is just the number: ${Bd(b)}.` : b === 10 ? `10 to the power ${e} is 1 with ${e} zeros: ${Bd(10 ** e)}.` : `${[...Array(e)].map(() => b).join(' × ')} = ${Bd(b ** e)}.`;
+      return { prompt: 'Calculate', q: P(b, e), ...N(b ** e), hint: e < 2 || b === 1 ? 'Power 0 gives 1, power 1 gives the number itself, and 1 to any power is 1.' : b === 10 ? '10 to a power is 1 followed by that many zeros.' : 'The exponent says how many times the base is multiplied by itself.', ex: ol([why]) }; }
+    if (t === 'frac') { let a, b; do { a = R(2, 5); b = R(1, 5); } while (gcd(a, b) !== 1 || a === b); const e = a > 3 || b > 3 ? 2 : pick([2, 3]);
+      return { prompt: 'Calculate', q: P(`(${F(a, b)})`, '−' + e), ...N(Q(b ** e, a ** e)), hint: 'A minus in the exponent flips the fraction.',
+        ex: ol([`Flip the fraction and drop the minus: (${F(b, a)})${'<sup>' + e + '</sup>'}.`, `${F(`${b}${'<sup>' + e + '</sup>'}`, `${a}${'<sup>' + e + '</sup>'}`)} = ${Bd(qh(Q(b ** e, a ** e)))}.`]) }; }
+    const [b, e] = pick([[2, 3], [2, 4], [3, 2], [5, 2], [10, 2], [10, 3], [4, 2], [2, 5], [3, 3], [2, 1], [6, 2]]);
+    return { prompt: 'Calculate', q: P(b, '−' + e), ...N(Q(1, b ** e)), hint: 'A minus in the exponent means 1 over the number to the plus power.',
+      ex: ol([`${P(b, '−' + e)} = ${F(1, P(b, e))}.`, `${P(b, e)} = ${b ** e}, so the answer is ${Bd(qh(Q(1, b ** e)))}.`]) };
+  };
+  const powVal = (b, r) => r >= 0 ? b ** r : Q(1, b ** -r);
+  const powShow = (b, r) => r >= 0 ? `${P(b, num(r))} = ${Bd(b ** r)}` : `${P(b, num(r))} = ${F(1, P(b, -r))} = ${Bd(qh(Q(1, b ** -r)))}`;
+  T.pow.same = () => {
+    const b = pick([2, 3, 5]), r = R(-2, b === 2 ? 5 : 3), x = R(3, 9), y = R(-5, 5), z = x + y - r;
+    return { prompt: 'Calculate', q: `${P(b, num(x))} · ${P(b, num(y))} ÷ ${P(b, num(z))}`, ...N(powVal(b, r)), hint: 'Same base: add the exponents when you multiply, subtract when you divide.',
+      ex: ol([`All the bases are ${b}, so work with the exponents only.`, `${x} + ${par(y)} − ${par(z)} = ${num(r)}.`, `${powShow(b, r)}.`]) };
+  };
+  T.pow.pp = () => {
+    const b = pick([2, 3]), p = R(2, 3), q2 = R(2, 3), r = R(0, b === 2 ? 4 : 2), z = p * q2 - r;
+    return { prompt: 'Calculate', q: `${P(`(${P(b, p)})`, q2)} ÷ ${P(b, z)}`, ...N(b ** r), hint: 'A power of a power: multiply the exponents. Then subtract for the division.',
+      ex: ol([`(${P(b, p)})${'<sup>' + q2 + '</sup>'} = ${P(b, p * q2)}, because ${p} × ${q2} = ${p * q2}.`, `${P(b, p * q2)} ÷ ${P(b, z)} = ${P(b, r)}, because ${p * q2} − ${z} = ${r}.`, `${P(b, r)} = ${Bd(b ** r)}.`]) };
+  };
+  T.pow.base = (o = {}) => {
+    const t = o.t || pick(['4', '8', '9', '27']);
+    if (t === 'x1') { const k = R(2, 5), s = R(1, 3);
+      return { prompt: 'Find x', q: `${P(2, 'x')} = ${P(4, k)} · ${P(2, s)}`, ...N(2 * k + s), hint: 'Write 4 as 2², so everything has base 2. Then compare the exponents.',
+        ex: ol([`${P(4, k)} = ${P(2, 2 * k)}.`, `${P(2, 2 * k)} · ${P(2, s)} = ${P(2, 2 * k + s)}.`, `So x = ${Bd(2 * k + s)}.`]) }; }
+    if (t === 'x2') { const k = R(1, 4);
+      return { prompt: 'Find x', q: `${P(3, 'x+1')} = ${3 ** (k + 1)}`, ...N(k), hint: `Write ${3 ** (k + 1)} as a power of 3.`,
+        ex: ol([`${3 ** (k + 1)} = ${P(3, k + 1)}.`, `So x + 1 = ${k + 1} and x = ${Bd(k)}.`]) }; }
+    if (t === 'x3') { const [a, b, c, ea, eb] = pick([[9, 27, 3, 2, 3], [4, 8, 2, 2, 3], [8, 4, 2, 3, 2], [27, 9, 3, 3, 2], [16, 8, 2, 4, 3], [4, 32, 2, 2, 5], [25, 125, 5, 2, 3], [8, 16, 2, 3, 4]]);
+      return { prompt: 'Find x', q: `${P(a, 'x')} = ${b}`, ...N(Q(eb, ea)), hint: `Write both sides as powers of ${c}, then compare the exponents.`,
+        ex: ol([`${a} = ${P(c, ea)} and ${b} = ${P(c, eb)}.`, `(${P(c, ea)})${'<sup>x</sup>'} = ${P(c, eb)}, so ${ea}x = ${eb}.`, `x = ${Bd(qh(Q(eb, ea)))}.`]) }; }
+    if (t === '27') { const a = R(2, 4);
+      return { prompt: 'Calculate', q: `${P(27, a)} ÷ ${P(9, a)}`, ...N(3 ** a), hint: 'Write 27 and 9 as powers of 3.',
+        ex: ol([`27 = 3³ and 9 = 3², so ${P(27, a)} = ${P(3, 3 * a)} and ${P(9, a)} = ${P(3, 2 * a)}.`, `${P(3, 3 * a)} ÷ ${P(3, 2 * a)} = ${P(3, a)} = ${Bd(3 ** a)}.`]) }; }
+    const [B, b, k] = t === '4' ? [4, 2, 2] : t === '8' ? [8, 2, 3] : [9, 3, 2];
+    let a, c, r; do { a = R(2, t === '4' ? 5 : 4); c = R(1, k * a); r = k * a - c; } while (b ** r > 64 || r < 0 || c === 1);
+    return { prompt: 'Calculate', q: `${P(B, a)} ÷ ${P(b, c)}`, ...N(b ** r), hint: `Write ${B} as a power of ${b} so both have the same base.`,
+      ex: ol([`${B} = ${P(b, k)}, so ${P(B, a)} = ${P(b, k * a)}.`, `${P(b, k * a)} ÷ ${P(b, c)} = ${P(b, r)}.`, `${P(b, r)} = ${Bd(b ** r)}.`]) };
+  };
+  T.pow.frac = () => {
+    const [b, n, d] = pick([[16, 1, 2], [25, 1, 2], [8, 1, 3], [8, 2, 3], [27, 2, 3], [16, 3, 4], [32, 2, 5], [32, 3, 5], [81, 3, 4], [64, 2, 3], [100, 3, 2], [4, 3, 2], [9, 3, 2], [125, 2, 3], [27, 1, 3], [49, 1, 2]]);
+    const neg = Math.random() < .3, root = Math.round(b ** (1 / d)), val = root ** n, ix = d === 2 ? '' : d;
+    const st = [`The bottom of the exponent is the root and the top is the power: ${S(b, ix)} first${n > 1 ? `, then to the power ${n}` : ''}.`, `${S(b, ix)} = ${root}.`];
+    if (n > 1) st.push(`${P(root, n)} = ${neg ? val : Bd(val)}.`);
+    if (neg) st.push(`The minus in the exponent makes it 1 over that: ${Bd(qh(Q(1, val)))}.`);
+    else if (n === 1) st[1] = `${S(b, ix)} = ${Bd(root)}.`;
+    return { prompt: 'Calculate', q: P(b, (neg ? '−' : '') + F(n, d)), ...N(neg ? Q(1, val) : val), hint: 'A fraction exponent: the bottom number is the root, the top number is the power. Take the root first so the numbers stay small.', ex: ol(st) };
+  };
+  T.pow.negb = (o = {}) => {
+    const t = o.t || pick(['base', 'mix', 'one', 'flip']);
+    if (t === 'mix') { const n = R(2, 5);
+      return { prompt: 'Calculate', q: `−${P(n, 2)} + ${P(`(−${n})`, 2)}`, ...N(0), hint: 'Without brackets, the power touches only the number, not the minus.',
+        ex: ol([`−${n}² means −(${n}²) = −${n * n}.`, `(−${n})² = ${n * n}, because the minus is inside the brackets.`, `−${n * n} + ${n * n} = ${Bd(0)}.`]) }; }
+    if (t === 'one') { const e = R(51, 120);
+      return { prompt: 'Calculate', q: P('(−1)', e), ...N(e % 2 ? -1 : 1), hint: '−1 to an even power is 1, to an odd power is −1.', ex: ol([`${e} is ${e % 2 ? 'odd' : 'even'}, so the answer is ${Bd(e % 2 ? '−1' : '1')}.`]) }; }
+    if (t === 'flip') { const d = pick([2, 3]), e = pick([2, 3]), v = (-d) ** e;
+      return { prompt: 'Calculate', q: P(`(−${F(1, d)})`, '−' + e), ...N(v), hint: 'A minus in the exponent flips the fraction. Then check whether the power is even or odd.',
+        ex: ol([`Flip the fraction: (−${d})${'<sup>' + e + '</sup>'}.`, `${d}${'<sup>' + e + '</sup>'} = ${d ** e}, and the power ${e} is ${e % 2 ? 'odd, so it stays negative' : 'even, so it is positive'}: ${Bd(num(v))}.`]) }; }
+    const n = R(2, 3), e = pick([3, 4, 5]), v = (-n) ** e;
+    return { prompt: 'Calculate', q: P(`(−${n})`, e), ...N(v), hint: 'With a negative base, an even power is positive and an odd power is negative.',
+      ex: ol([`${n}${'<sup>' + e + '</sup>'} = ${n ** e}.`, `The power ${e} is ${e % 2 ? 'odd, so the answer is negative' : 'even, so the answer is positive'}: ${Bd(num(v))}.`]) };
+  };
+  T.pow.addeq = () => {
+    const [b, k] = pick([[2, 2], [3, 3], [4, 4], [5, 5], [2, 4], [3, 9], [2, 8]]), e = R(3, 20), lg = Math.round(Math.log(k) / Math.log(b));
+    const q = k <= 5 ? Array(k).fill(P(b, e)).join(' + ') : `${k} · ${P(b, e)}`;
+    return { prompt: 'Find x', q: `${q} = ${P(b, 'x')}`, ...N(e + lg), long: k > 3, hint: `Adding the same power ${k} times is multiplying it by ${k}. Write ${k} as a power of ${b}.`,
+      ex: ol([...(k <= 5 ? [`${k} copies of ${P(b, e)} make ${k} · ${P(b, e)}.`] : []), `${k} = ${P(b, lg)}, so ${k} · ${P(b, e)} = ${P(b, lg)} · ${P(b, e)} = ${P(b, e + lg)}.`, `x = ${Bd(e + lg)}.`]) };
+  };
+  const sameExp = (cands, g, prompt) => {
+    const its = cands.map(([b, k]) => ({ h: P(b, k * g), v: k * Math.log(b), in: b ** k, b, k }));
+    if (new Set(its.map(o => o.in)).size < its.length) return null;
+    const best = its.reduce((a, o) => o.v > a.v ? o : a), s = shuffle(its);
+    return { prompt: 'Choose one', q: prompt, long: true, ...MCfixed(s.map(o => o.h), s.indexOf(best)),
+      hint: `All the exponents are multiples of ${g}. Write each one as something to the power ${g}, then compare the insides.`,
+      ex: ol([`${s.map(o => o.k === 1 ? `${o.h} stays` : `${o.h} = (${P(o.b, o.k)})${'<sup>' + g + '</sup>'} = ${P(o.in, g)}`).join(', ')}.`, `Compare ${s.map(o => o.in).join(', ')}: the biggest is ${best.in}, so ${Bd(best.h)} is largest.`]) };
+  };
+  T.pow.cmp = () => { for (let i = 0; i < 30; i++) { const g = R(5, 15), r = sameExp(shuffle([[2, 6], [3, 4], [5, 2], [10, 1], [6, 2], [7, 2]]).slice(0, 4), g, 'Which is largest?'); if (r) return r; } return T.pow.pp(); };
+  G.pow = L => variant(L, [
+    [1, () => T.pow.zn({ t: 'pos' })],
+    [2, () => T.pow.zn({ t: 'neg' })],
+    [3, () => T.pow.same()],
+    [4, () => T.pow.pp()],
+    [5, () => T.pow.base({ t: pick(['4', '8', '9', '27']) })],
+    [6, () => T.pow.frac()],
+    [6, () => T.pow.zn({ t: 'frac' })],
+    [7, () => T.pow.base({ t: pick(['x1', 'x2', 'x3']) })],
+    [8, () => T.pow.negb()],
+    [9, () => T.pow.addeq()],
+    [10, () => T.pow.cmp()],
+  ]);
+
+
+  // ---------- fractions ----------
+  T.frac = {};
+  const fin = (rn, rd, pre) => { const v = Q(rn, rd); return v.n === rn && v.d === rd && rd !== 1 ? [`${pre} = ${Bd(qh(v))}.`] : [`${pre} = ${F(num(rn), rd)}.`, `Simplify: ${Bd(qh(v))}.`]; };
+  const addLines = (xs, ops) => {
+    const L = xs.reduce((a, x) => lcm(a, x[1]), 1), tops = xs.map(x => x[0] * L / x[1]);
+    let raw = tops[0]; ops.forEach((op, i) => { raw = op === '+' ? raw + tops[i + 1] : raw - tops[i + 1]; });
+    const st = [];
+    if (xs.every(x => x[1] === L)) {
+      st.push(...fin(raw, L, `Same bottom, so work with the tops: ${F(tops[0] + ops.map((op, i) => ` ${op} ${tops[i + 1]}`).join(''), L)}`));
+    } else {
+      st.push(`The smallest common bottom is ${L}.`);
+      const re = xs.map((x, i) => x[1] === L ? null : `${F(x[0], x[1])} = ${F(tops[i], L)}`).filter(Boolean);
+      st.push(`${re.join(' and ')}.`);
+      st.push(...fin(raw, L, `${F(tops[0] + ops.map((op, i) => ` ${op} ${tops[i + 1]}`).join(''), L)}`));
+    }
+    return { st, v: Q(raw, L), L };
+  };
+  const fq = (xs, ops) => F(xs[0][0], xs[0][1]) + ops.map((op, i) => ` ${op} ${F(xs[i + 1][0], xs[i + 1][1])}`).join('');
+  const rfp = maxD => { const v = rf(maxD); return [v.n, v.d]; };
+  T.frac.add = (o = {}) => {
+    const t = o.t || 'gen'; let xs, ops;
+    for (;;) {
+      if (t === 'same') { const d = R(3, 12), a = R(1, d - 1), b = R(1, d - 1), s = Math.random() < .4 && a > b; xs = [[a, d], [b, d]]; ops = [s ? '−' : '+']; }
+      else if (t === 'mult') { const d = R(2, 6), m = R(2, 4); xs = shuffle([[R(1, d - 1), d], [R(1, d * m - 1), d * m]]); ops = [Math.random() < .4 ? '−' : '+']; }
+      else if (t === 'three') { const ds = shuffle([2, 3, 4, 5, 6, 8]).slice(0, 3); xs = ds.map(d => { let n; do { n = R(1, d - 1); } while (gcd(n, d) > 1); return [n, d]; }); ops = [pick(['+', '−']), pick(['+', '−'])]; }
+      else { do { xs = [rfp(9), rfp(9)]; } while (xs[0][1] === xs[1][1]); ops = [Math.random() < .4 ? '−' : '+']; }
+      const r = addLines(xs, ops); if (r.v.n !== 0 && r.L <= 120) return { q: fq(xs, ops), ...N(r.v), long: xs.length > 2, hint: xs.every(x => x[1] === xs[0][1]) ? 'Same bottom: add or subtract the tops and keep the bottom.' : 'Find the smallest number that both bottoms go into, rewrite each fraction with it, then work with the tops.', ex: ol(r.st) };
+    }
+  };
+  const mulLines = (x, y) => {
+    const g1 = gcd(x.n, y.d), g2 = gcd(y.n, x.d), st = [];
+    if (g1 > 1) st.push(`Cancel ${g1} from ${x.n} on top and ${y.d} on the bottom: they become ${x.n / g1} and ${y.d / g1}.`);
+    if (g2 > 1) st.push(`Cancel ${g2} from ${y.n} on top and ${x.d} on the bottom: they become ${y.n / g2} and ${x.d / g2}.`);
+    const n1 = x.n / g1 * (y.n / g2), d1 = x.d / g2 * (y.d / g1), v = qm(x, y);
+    st.push(`Multiply: ${F(`${x.n / g1} × ${y.n / g2}`, `${x.d / g2} × ${y.d / g1}`)} = ${d1 === 1 ? Bd(num(n1)) : Bd(qh(v))}.`);
+    return { st, v };
+  };
+  T.frac.mul = () => {
+    let x, y; do { const g1 = R(1, 5), g2 = R(2, 5); x = Q(R(1, 5) * g1, R(2, 7) * g2); y = Q(R(1, 5) * g2, R(2, 7) * g1); } while (x.d === 1 || y.d === 1 || (gcd(x.n, y.d) === 1 && gcd(y.n, x.d) === 1) || x.n === 0);
+    const r = mulLines(x, y);
+    return { q: `${qh(x)} × ${qh(y)}`, ...N(r.v), hint: 'Cancel across before you multiply: a top with the other bottom. The numbers stay small.', ex: ol(r.st) };
+  };
+  T.frac.div = () => {
+    const x = rf(9), y = rf(9), fy = Q(y.d, y.n), r = mulLines(x, fy);
+    return { q: `${qh(x)} ÷ ${qh(y)}`, ...N(r.v), hint: 'Dividing by a fraction is multiplying by its flip.', ex: ol([`Flip the second fraction and multiply: ${qh(x)} × ${qh(fy)}.`, ...r.st]) };
+  };
+  T.frac.order = () => {
+    let x, y, z, yz; do { x = rf(6); y = rf(6); z = rf(6); yz = qm(y, z); } while (lcm(x.d, yz.d) > 60);
+    const m = mulLines(y, z), a = addLines([[x.n, x.d], [yz.n, yz.d]], ['+']);
+    m.st[m.st.length - 1] = m.st[m.st.length - 1].replace(/<\/?b>/g, '');
+    return { q: `${qh(x)} + ${qh(y)} × ${qh(z)}`, ...N(qa(x, yz)), hint: 'Multiply first, then add.', ex: ol([`Multiply first: ${qh(y)} × ${qh(z)}.`, ...m.st, `Now add: ${qh(x)} + ${qh(yz)}.`, ...a.st]) };
+  };
+  T.frac.nest = (o = {}) => {
+    if (o.t === 'harm') { let a, b; do { a = R(2, 6); b = R(2, 7); } while (a === b);
+      const v = Q(a * b, a + b);
+      return { q: F(1, `${F(1, a)} + ${F(1, b)}`), ...N(v), hint: 'Work out the bottom first, then flip it.',
+        ex: ol([`The bottom: ${F(1, a)} + ${F(1, b)} = ${F(`${b} + ${a}`, a * b)} = ${F(a + b, a * b)}.`, `1 divided by a fraction is its flip: ${F(a * b, a + b)}.`, `So the answer is ${Bd(qh(v))}.`]) }; }
+    let a, b; do { a = R(1, 4); b = R(2, 5); } while (a >= b || gcd(a, b) > 1);
+    return { q: `1 − ${F(1, `1 + ${F(a, b)}`)}`, ...N(Q(a, a + b)), hint: 'Work from the inside out: the bottom of the big fraction first.',
+      ex: ol([`The bottom: 1 + ${F(a, b)} = ${F(a + b, b)}.`, `1 divided by it is its flip: ${F(b, a + b)}.`, `1 − ${F(b, a + b)} = ${F(`${a + b} − ${b}`, a + b)} = ${Bd(qh(Q(a, a + b)))}.`]) };
+  };
+  T.frac.pw = () => {
+    let a, b; do { a = R(2, 5); b = R(2, 5); } while (a === b);
+    return { q: `${P(`(${F(a, b)})`, 2)} × ${F(b * b, a)}`, ...N(a), hint: 'Square the fraction, then look for what cancels.',
+      ex: ol([`(${F(a, b)})² = ${F(a * a, b * b)}.`, `${F(a * a, b * b)} × ${F(b * b, a)}: the ${b * b} cancels, and ${a * a} ÷ ${a} = ${a}.`, `So the answer is ${Bd(a)}.`]) };
+  };
+  G.frac = L => variant(L, [
+    [1, () => T.frac.add({ t: 'same' })],
+    [2, () => T.frac.add({ t: 'mult' })],
+    [3, () => T.frac.add()],
+    [4, () => T.frac.mul()],
+    [5, () => T.frac.div()],
+    [6, () => T.frac.add({ t: 'three' })],
+    [7, () => T.frac.order()],
+    [8, () => T.frac.nest()],
+    [9, () => T.frac.nest({ t: 'harm' })],
+    [10, () => T.frac.pw()],
+  ]);
+
+  // ---------- fraction, decimal, percent ----------
+  T.conv = {};
+  const tgt = b => 100 % b === 0 ? 100 : 1000 % b === 0 ? 1000 : 10000;
+  T.conv.hund = (o = {}) => {
+    const [a, b] = o.pair || pick(convPairs(o.L || 5)), as = o.as || pick(['pct', 'dec']), k = o.simp ? R(2, 5) : 1, Tg = tgt(b), top = a * Tg / b;
+    const st = [];
+    if (k > 1) st.push(`Simplify first: ${F(a * k, b * k)} = ${F(a, b)}.`);
+    st.push(`Make the bottom ${Tg}: multiply top and bottom by ${Tg / b}, so ${F(a, b)} = ${F(top, Tg)}.`);
+    if (as === 'pct') st.push(Tg === 100 ? `${F(top, 100)} = ${Bd(top + '%')}.` : `${F(top, Tg)} = ${num(top / Tg)} = ${Bd(num(rnd(a / b * 100)) + '%')}.`);
+    else st.push(`${F(top, Tg)} = ${Bd(num(rnd(a / b)))}.`);
+    return as === 'pct'
+      ? { prompt: 'As a percent', q: F(a * k, b * k) + ' = ?%', ...N(rnd(a / b * 100), { suffix: '%' }), hint: 'Make the bottom 100 (or 1000), then read off the percent.', ex: ol(st) }
+      : { prompt: 'As a decimal', q: F(a * k, b * k), ...N(rnd(a / b)), hint: 'Make the bottom 10, 100 or 1000, then read off the decimal.', ex: ol(st) };
+  };
+  T.conv.fam = (o = {}) => {
+    const [b, u] = pick([[8, 0.125], [8, 0.125], [16, 0.0625], [40, 0.025], [20, 0.05], [25, 0.04]]); let k; do { k = R(1, b - 1); } while (gcd(k, b) !== 1);
+    const pct = o.as ? o.as === 'pct' : Math.random() < .5, v = rnd(k * u);
+    return pct
+      ? { prompt: 'As a percent', q: F(k, b) + ' = ?%', ...N(rnd(v * 100), { suffix: '%' }), hint: `Know ${F(1, b)} as a percent, then multiply by the top.`, ex: ol([`${F(1, b)} = ${num(rnd(u * 100))}%.`, `${F(k, b)} = ${k} × ${num(rnd(u * 100))}% = ${Bd(num(rnd(v * 100)) + '%')}.`]) }
+      : { prompt: 'As a decimal', q: F(k, b), ...N(v), hint: `Know ${F(1, b)} as a decimal, then multiply by the top.`, ex: ol([`${F(1, b)} = ${num(u)}.`, `${F(k, b)} = ${k} × ${num(u)} = ${Bd(num(v))}.`]) };
+  };
+  T.conv.back = (o = {}) => {
+    const [a, b] = pick(convPairs(o.L || 6)), from = o.from || pick(['pct', 'dec']), v = Q(a, b);
+    if (from === 'pct') { const p = rnd(a / b * 100), sc = 10 ** decPlaces(p), tn = Math.round(p * sc), td = 100 * sc, g = gcd(tn, td);
+      return { prompt: 'As a fraction', q: num(p) + '%', ...N(v), hint: 'Percent means out of 100. Write it over 100 and simplify.',
+        ex: ol([`${num(p)}% = ${F(num(p), 100)}${sc > 1 ? ` = ${F(tn, td)}` : ''}.`, g > 1 ? `Divide top and bottom by ${g}: ${Bd(qh(v))}.` : `That is already as simple as it gets: ${Bd(qh(v))}.`]) }; }
+    const x = rnd(a / b), k = decPlaces(x), tn = Math.round(x * 10 ** k), td = 10 ** k, g = gcd(tn, td);
+    return { prompt: 'As a fraction', q: num(x), ...N(v), hint: 'Write the digits over 10, 100 or 1000 (one zero per decimal place), then simplify.',
+      ex: ol([`${num(x)} = ${F(tn, td)}.`, g > 1 ? `Divide top and bottom by ${g}: ${Bd(qh(v))}.` : `That is already as simple as it gets: ${Bd(qh(v))}.`]) };
+  };
+  T.conv.rep = () => {
+    const [a, b] = pick([[1, 3], [2, 3], [1, 6], [5, 6], [1, 9], [2, 9], [4, 9], [5, 9], [7, 9], [1, 12], [1, 7], [2, 7], [1, 11], [2, 11], [3, 11]]);
+    const v = a / b, c = Math.round(v * 1000) / 1000, d3 = x => num(Math.round(x * 1000) / 1000);
+    const line = b === 3 ? `${F(1, 3)} = 0.333…${a === 2 ? `, so ${F(2, 3)} = 0.666…` : ''}.`
+      : b === 6 ? (a === 1 ? `${F(1, 6)} is half of ${F(1, 3)}: 0.1666….` : `${F(5, 6)} = 1 − ${F(1, 6)} = 1 − 0.1666… = 0.8333….`)
+        : b === 9 ? `${F(1, 9)} = 0.111…, so ${F(a, 9)} = 0.${String(a).repeat(4)}….`
+          : b === 12 ? `${F(1, 12)} is half of ${F(1, 6)}: 0.0833….`
+            : b === 7 ? `${F(1, 7)} = 0.142857…, worth knowing${a === 2 ? `, so ${F(2, 7)} = 0.2857…` : ''}.`
+              : `${F(1, 11)} = 0.0909…${a > 1 ? `, so ${F(a, 11)} = ${a} × 0.0909… = 0.${String(9 * a).padStart(2, '0').repeat(2)}…` : ''}.`;
+    const ds = [d3(Math.round(v * 100) / 100 + .03), d3(Math.round(v * 100) / 100 - .04), d3(a / (b + 1)), d3(a / (b - 1 || 2))].filter(x => x !== num(c) && !x.startsWith('−'));
+    return { prompt: 'Closest value', q: F(a, b), ...MC(num(c), ds), hint: 'Thirds, sixths, ninths, sevenths and elevenths repeat. Know 1/3, 1/7, 1/9 and 1/11 and build the rest from them.',
+      ex: ol([line, `To 3 decimal places: ${Bd(num(c))}.`]) };
+  };
+  G.conv = L => variant(L, [
+    [1, () => T.conv.hund({ L, as: 'pct' })],
+    [1, () => T.conv.hund({ L, as: 'dec' })],
+    [2, () => T.conv.back({ L, from: 'pct' })],
+    [3, () => T.conv.back({ L, from: 'dec' })],
+    [4, () => T.conv.fam()],
+    [6, () => T.conv.rep()],
+    [7, () => T.conv.hund({ L: 10, simp: true })],
+  ]);
+
+  // ---------- percentages ----------
+  T.pct = {};
+  const tenPart = (q, y) => q === 5 ? `5% of ${y} is half of 10%: ${num(y / 20)}` : q === 10 ? `10% of ${y} is ${num(y / 10)}` : q === 15 ? `15% of ${y} is 10% plus 5%: ${num(y / 10)} + ${num(y / 20)} = ${num(rnd(y * .15))}` : `${q}% of ${y} is ${q / 10} times 10%: ${q / 10} × ${num(y / 10)} = ${num(rnd(y * q / 100))}`;
+  T.pct.ten = () => {
+    const p = pick([5, 15, 30, 35, 40, 45, 55, 60, 65, 70, 80, 85, 90, 95]), y = 20 * R(2, 40), v = rnd(p * y / 100), st = [`10% of ${y} is ${num(y / 10)}.`];
+    if (p >= 80) { const r = 100 - p; st.push(`${p}% = 100% − ${r}%.`, `${tenPart(r, y)}.`, `${y} − ${num(rnd(y * r / 100))} = ${Bd(num(v))}.`); }
+    else if (p === 5) st.push(`5% is half of 10%: ${Bd(num(v))}.`);
+    else { const t = Math.floor(p / 10), f = p % 10 === 5; st.push(`${p}% = ${t > 1 ? `${t} × 10%` : '10%'}${f ? ' + 5%' : ''}.`, f ? `${num(rnd(t * y / 10))} + ${num(y / 20)} = ${Bd(num(v))}.` : `${t} × ${num(y / 10)} = ${Bd(num(v))}.`); }
+    return { q: `${p}% of ${y}`, ...N(v), hint: '10% is dividing by 10, and 5% is half of that. Build the percent from those pieces, or take a little away from 100%.', ex: ol(st) };
+  };
+  const PF = [[25, 1, 4, '25'], [20, 1, 5, '20'], [50, 1, 2, '50'], [75, 3, 4, '75'], [40, 2, 5, '40'], [12.5, 1, 8, '12.5'], [37.5, 3, 8, '37.5'], [62.5, 5, 8, '62.5'], [87.5, 7, 8, '87.5'], [100 / 3, 1, 3, '33⅓'], [200 / 3, 2, 3, '66⅔']];
+  T.pct.frac = (o = {}) => {
+    const [p, n, d, ps] = pick(o.hard ? PF.slice(5) : PF.slice(0, 5)), y = d * R(o.hard ? 3 : 2, o.hard ? 30 : 40), v = rnd(y * n / d);
+    return { q: `${ps}% of ${y}`, ...N(v), hint: `${ps}% is a simple fraction. Which one?`,
+      ex: ol([`${ps}% = ${F(n, d)}.`, n > 1 ? `${y} ÷ ${d} = ${y / d}, then × ${n} = ${Bd(num(v))}.` : `${y} ÷ ${d} = ${Bd(num(v))}.`]) };
+  };
+  T.pct.swap = () => {
+    const [y, m] = pick([[25, 4], [50, 2], [20, 5], [75, 4]]); let x; do { x = m * R(2, 24); } while (x % 10 === 0 || x === y || x > 99);
+    const v = x * y / 100, f = { 25: [1, 4], 50: [1, 2], 20: [1, 5], 75: [3, 4] }[y];
+    return { q: `${x}% of ${y}`, ...N(v), hint: `x% of y is the same as y% of x. Which way round is easier here?`,
+      ex: ol([`${x}% of ${y} = ${y}% of ${x}, because both are ${x} × ${y} ÷ 100.`, `${y}% is ${F(f[0], f[1])}, and ${F(f[0], f[1])} of ${x} is ${Bd(num(v))}.`]) };
+  };
+  T.pct.what = () => {
+    let a, b, p; do { b = pick([20, 25, 40, 50, 80, 120, 150, 200, 250, 400]); p = pick([5, 10, 15, 20, 25, 30, 40, 60, 75, 80, 120, 150]); a = rnd(b * p / 100); } while (a % 1);
+    const v = Q(a, b), st = [`Write it as a fraction: ${F(a, b)}.`];
+    if (v.n !== a) st.push(`Simplify: ${qh(v)}.`);
+    st.push(v.d === 100 ? `That is ${Bd(p + '%')}.` : `Make the bottom 100: ${F(v.n * 100 / v.d, 100)} = ${Bd(p + '%')}.`);
+    return { q: `${a} is ?% of ${b}`, ...N(p, { suffix: '%' }), hint: 'Write the part over the whole, then turn it into a percent.', ex: ol(st) };
+  };
+  T.pct.change = (o = {}) => {
+    const t = o.t || pick(['chg', 'up', 'back']);
+    if (t === 'chg') { let a, p, b; do { a = pick([20, 40, 50, 60, 80, 120, 150, 200, 250]); p = pick([10, 20, 25, 30, 40, 50, 60, 75, -10, -20, -25, -40, -50, -60, -75]); b = rnd(a * (1 + p / 100)); } while (b % 1);
+      const f = Q(b - a, a);
+      return { prompt: 'Percent change (a drop is negative)', q: `${a} → ${b}`, ...N(p, { suffix: '%' }), hint: 'Change ÷ starting value. Always divide by where you started.',
+        ex: ol([`The change is ${b} − ${a} = ${num(b - a)}.`, `Divide by the start: ${F(num(b - a), a)} = ${qh(f)}.`, `${qh(f)} = ${F(num(p), 100)} = ${Bd(num(p) + '%')}.`]) }; }
+    const p = pick([10, 20, 25, 50, 15, 40]), o2 = 20 * R(2, 20), n = rnd(o2 * (1 + p / 100)), inc = rnd(o2 * p / 100);
+    if (t === 'up') return { q: `${o2} increased by ${p}%`, ...N(n), hint: `Find ${p}% of ${o2} and add it on.`, ex: ol([`${p}% of ${o2} is ${num(inc)}.`, `${o2} + ${num(inc)} = ${Bd(num(n))}.`]) };
+    const f = Q(100 + p, 100);
+    return { prompt: 'Original value', q: `After a ${p}% rise it is ${n}`, ...N(o2), long: true, hint: `The new value is ${100 + p}% of the original. Divide by that, don't take ${p}% off.`,
+      ex: ol([`A ${p}% rise multiplies by ${num(1 + p / 100)} = ${qh(f)}.`, `So the original is ${n} ÷ ${qh(f)} = ${n} × ${F(f.d, f.n)}.`, `${n} ÷ ${f.n} = ${n / f.n}, and × ${f.d} = ${Bd(o2)}.`]) };
+  };
+  T.pct.chain = () => {
+    const a = pick([10, 20, 25, 30, 40, 50]) * pick([1, -1]), b = pick([10, 20, 25, 30, 40, 50]) * pick([1, -1]), ab = rnd(a * b / 100), net = rnd(a + b + ab);
+    const w = s => s > 0 ? 'up' : 'down';
+    return { prompt: 'Net change, in %', q: `${w(a)} ${Math.abs(a)}%, then ${w(b)} ${Math.abs(b)}%`, ...N(net, { suffix: '%' }), long: true, hint: 'Back-to-back changes don\'t just add. Add them, then add their product ÷ 100.',
+      ex: ol([`As signed numbers: ${sg(a)} and ${sg(b)}. Added: ${num(a + b)}.`, `Their product ÷ 100: ${num(a)} × ${par(b)} ÷ 100 = ${num(ab)}.`, `${num(a + b)} ${sgn(ab)} ${num(Math.abs(ab))} = ${num(net)}, so the net change is ${Bd(num(net) + '%')}.`]) };
+  };
+  T.pct.ofof = () => {
+    const p = pick([10, 20, 25, 50]), q2 = pick([10, 20, 40, 50, 80]), z = pick([100, 200, 400, 500, 1000, 2000]), m = rnd(q2 * z / 100), v = rnd(p * m / 100);
+    return { q: `${p}% of ${q2}% of ${z}`, ...N(v), hint: 'Do it one step at a time, from the right.', ex: ol([`${q2}% of ${z} = ${num(m)}.`, `${p}% of ${num(m)} = ${Bd(num(v))}.`]) };
+  };
+  T.pct.more = () => {
+    if (Math.random() < .5) { const [up, down] = pick([[25, 20], [100, 50], [60, 37.5], [300, 75], [150, 60], [400, 80], [900, 90]]);
+      return { prompt: `A is ${up}% more than B`, q: 'B is ?% less than A', ...N(down, { suffix: '%' }), long: true, hint: 'Pick an easy number for B, like 100, and work out A.',
+        ex: ol([`Say B = 100. Then A = ${100 + up}.`, `B is ${up} less than A. A percent change is measured from the start, here A: ${up} out of ${100 + up} is ${qh(Q(up, 100 + up))}.`, `${qh(Q(up, 100 + up))} as a percent is ${Bd(num(down) + '%')}.`]) }; }
+    const [dn, upv] = pick([[20, 25], [50, 100], [75, 300], [60, 150], [80, 400], [37.5, 60], [90, 900]]);
+    return { prompt: `A is ${num(dn)}% less than B`, q: 'B is ?% more than A', ...N(upv, { suffix: '%' }), long: true, hint: 'Pick an easy number for B, like 100, and work out A.',
+      ex: ol([`Say B = 100. Then A = ${num(100 - dn)}.`, `B is ${num(dn)} more than A. A percent change is measured from the start, here A: ${num(dn)} out of ${num(100 - dn)} is ${qh(Q(dn * 2, (100 - dn) * 2))}.`, `${qh(Q(dn * 2, (100 - dn) * 2))} as a percent is ${Bd(num(upv) + '%')}.`]) };
+  };
+  G.pct = L => variant(L, [
+    [1, () => T.pct.frac()],
+    [2, () => T.pct.ten()],
+    [3, () => T.pct.what()],
+    [3, () => T.pct.swap()],
+    [4, () => T.pct.change({ t: 'chg' })],
+    [5, () => T.pct.change({ t: pick(['up', 'back']) })],
+    [6, () => T.pct.chain()],
+    [7, () => T.pct.ofof()],
+    [8, () => T.pct.frac({ hard: true })],
+    [9, () => T.pct.more()],
+  ]);
+
+
+  // ---------- divisibility & primes ----------
+  T.divis = {};
+  const digs = n => String(n).split('').map(Number);
+  const fe = n => fct(n) === String(n) ? String(n) : `${fct(n)} = ${n}`;
+  const altSum = n => { const d = digs(n).reverse(); let s = 0, t = String(d[0]); d.forEach((x, i) => { s += i % 2 ? -x : x; if (i) t += ` ${i % 2 ? '−' : '+'} ${x}`; }); return { s, t }; };
+  const ruleLines = (n, d) => {
+    const ds = digs(n), s = sum(ds), yes = n % d === 0, YN = Bd(yes ? 'Yes' : 'No');
+    if (d === 3 || d === 9) return [`Digit sum: ${ds.join(' + ')} = ${s}.`, `${s} ${s % d === 0 ? 'is' : 'is not'} divisible by ${d}, so ${YN}.`];
+    if (d === 2 || d === 5) return [`Only the last digit matters: ${n % 10}.`, `${n % 10} ${yes ? 'works' : 'does not work'} for ${d}${d === 5 ? ' (it has to be 0 or 5)' : ' (it has to be even)'}, so ${YN}.`];
+    if (d === 4) return [`Only the last two digits matter: ${n % 100}.`, `${n % 100} ${n % 100 % 4 === 0 ? 'is' : 'is not'} divisible by 4, so ${YN}.`];
+    if (d === 8) return [`Only the last three digits matter: ${n % 1000}.`, `${n % 1000} ${n % 1000 % 8 === 0 ? 'is' : 'is not'} divisible by 8, so ${YN}.`];
+    if (d === 6) return [`It needs to pass both 2 and 3. Last digit ${n % 10}: ${n % 2 ? 'odd' : 'even'}.`, `Digit sum ${s}: ${s % 3 ? 'not divisible' : 'divisible'} by 3.`, `So ${YN}.`];
+    const a = altSum(n); return [`From the right, add and subtract the digits in turn: ${a.t} = ${num(a.s)}.`, `${num(a.s)} ${a.s % 11 === 0 ? 'is' : 'is not'} divisible by 11, so ${YN}.`];
+  };
+  const RULE = { 2: 'last digit even', 3: 'digit sum divisible by 3', 4: 'last two digits divisible by 4', 5: 'last digit 0 or 5', 6: 'passes both 2 and 3', 8: 'last three digits divisible by 8', 9: 'digit sum divisible by 9', 11: 'alternating digit sum divisible by 11' };
+  T.divis.rule = (o = {}) => {
+    const d = o.d || pick(o.hard ? [4, 6, 8, 9, 11, 11] : [2, 3, 4, 5, 6, 9]), yes = Math.random() < .5; let n;
+    do { n = R(100, 9999); } while ((n % d === 0) !== yes || (d === 11 && !yes && altSum(n).s === 0));
+    return { prompt: `Divisible by ${d}?`, q: num(n), ...MCfixed(['Yes', 'No'], yes ? 0 : 1), hint: `The test for ${d}: ${RULE[d]}.`, ex: ol(ruleLines(n, d)) };
+  };
+  const PR = [2, 3, 5, 7, 11, 13, 17, 19, 23];
+  T.divis.prime = (o = {}) => {
+    const yes = Math.random() < .5; let n;
+    if (o.big) { const tricky = [91, 119, 133, 143, 161, 187, 203, 209, 217, 221, 247, 253, 289, 299, 323, 341, 361, 377, 391, 403, 437]; const primes = [101, 103, 107, 109, 113, 127, 131, 137, 139, 149, 151, 157, 163, 167, 173, 179, 181, 191, 193, 197, 199, 211, 223, 227, 229, 233, 239, 241, 251, 257, 263, 269, 271, 277, 281, 283, 293]; n = yes ? pick(primes) : pick(tricky); }
+    else do { n = R(11, 99); } while (isPrime(n) !== yes || (!yes && (n % 2 === 0 || n % 5 === 0) && Math.random() < .7));
+    const r = Math.floor(Math.sqrt(n)), ps = PR.filter(p => p <= r), f = ps.find(p => n % p === 0);
+    return { prompt: 'Prime?', q: num(n), ...MCfixed(['Yes', 'No'], yes ? 0 : 1), hint: 'Only test the primes up to its square root. If none of them divides it, it is prime.',
+      ex: ol([`${r}² = ${r * r} ≤ ${n} &lt; ${(r + 1) ** 2}, so test the primes up to ${r}: ${ps.join(', ')}.`, f ? `${n} = ${f} × ${n / f}, so ${Bd('No')}, it is not prime.` : `None of them divides ${n}, so ${Bd('Yes')}, it is prime.`]) };
+  };
+  T.divis.gl = (o = {}) => {
+    if (o.t === 'lcm') { let a, b; do { a = R(4, 24); b = R(4, 24); } while (a === b || a % b === 0 || b % a === 0); const L = lcm(a, b);
+      return { prompt: 'Least common multiple', q: `${a} and ${b}`, ...N(L), hint: 'Break both into primes and take every prime with its bigger power. Or: a × b ÷ their GCD.',
+        ex: ol([`${a} = ${fct(a)} and ${b} = ${fct(b)}.`, `Every prime, each with the bigger power: ${fct(L)} = ${Bd(L)}.`]) }; }
+    let g, a, b; do { g = R(2, 15); a = R(2, 9); b = R(2, 9); } while (gcd(a, b) !== 1 || a === b);
+    return { prompt: 'Greatest common divisor', q: `${g * a} and ${g * b}`, ...N(g), hint: 'Break both into primes and take only the primes they share, each with the smaller power.',
+      ex: ol([`${g * a} = ${fct(g * a)} and ${g * b} = ${fct(g * b)}.`, `The shared part is ${fct(g)}${fct(g) === String(g) ? '' : ` = ${g}`}, so the GCD is ${Bd(g)}.`]) };
+  };
+  T.divis.rem = (o = {}) => {
+    const d = o.d || pick([3, 4, 5, 9, 10, 11, 25]), n = R(1000, 99999), r = n % d, ds = digs(n), s = sum(ds);
+    let st;
+    if (d === 3 || d === 9) st = [`Digit sum: ${ds.join(' + ')} = ${s}.`, `${s} ÷ ${d} leaves ${s % d}, so the remainder is ${Bd(r)}.`];
+    else if (d === 4 || d === 25) st = [`Only the last two digits matter: ${n % 100}.`, `${n % 100} ÷ ${d} leaves ${Bd(r)}.`];
+    else if (d === 5 || d === 10) st = [`Only the last digit matters: ${n % 10}.`, `${n % 10} ÷ ${d} leaves ${Bd(r)}.`];
+    else { const a = altSum(n); st = [`From the right, add and subtract the digits in turn: ${a.t} = ${num(a.s)}.`, a.s >= 0 && a.s < 11 ? `That is already between 0 and 10, so the remainder is ${Bd(r)}.` : `Add or take away 11 until it is between 0 and 10: ${num(a.s)} → ${Bd(r)}.`]; }
+    return { prompt: `Remainder when divided by ${d}`, q: num(n), ...N(r), hint: { 3: 'The remainder by 3 is the remainder of the digit sum.', 9: 'The remainder by 9 is the remainder of the digit sum.', 4: 'Only the last two digits matter for 4.', 25: 'Only the last two digits matter for 25.', 5: 'Only the last digit matters for 5.', 10: 'The last digit is the remainder.', 11: 'Add and subtract the digits in turn, starting from the right.' }[d], ex: ol(st) };
+  };
+  T.divis.lpf = () => {
+    let n, fs; do { fs = Array.from({ length: R(2, 4) }, () => pick([2, 3, 5, 7, 11, 13, 17, 19, 23])).sort((a, b) => a - b); n = fs.reduce((a, b) => a * b, 1); } while (n > 2000 || n < 30);
+    let m = n; const ch = []; fs.slice(0, -1).forEach(p => { ch.push(`÷ ${p} = ${m / p}`); m /= p; });
+    return { prompt: 'Largest prime factor', q: num(n), ...N(fs[fs.length - 1]), hint: 'Divide out the small primes (2, 3, 5, 7) until what is left is prime.',
+      ex: ol([`${n} ${ch.join(', ')}.`, `${m} is prime, so ${n} = ${fct(n)} and the largest prime factor is ${Bd(m)}.`]) };
+  };
+  T.divis.ndiv = () => {
+    const n = pick([12, 18, 20, 24, 28, 30, 36, 40, 45, 48, 60, 72, 84, 90, 96, 100, 108, 120, 144, 180, 200]), es = Object.values(pfMap(n)), c = es.reduce((a, e) => a * (e + 1), 1);
+    return { prompt: 'How many divisors?', q: num(n), ...N(c), hint: 'Break it into primes. Add 1 to each exponent and multiply.',
+      ex: ol([`${n} = ${fct(n)}.`, `Exponents ${es.join(', ')}. Add 1 to each: ${es.map(e => e + 1).join(', ')}.`, `${es.map(e => e + 1).join(' × ')} = ${Bd(c)}.`]) };
+  };
+  T.divis.sqk = () => {
+    const sq = R(2, 12), k = pick([2, 3, 5, 6, 7, 10]), n = sq * sq * k, odd = Object.entries(pfMap(n)).filter(([, e]) => e % 2).map(([p]) => p);
+    return { prompt: 'Smallest k so that the product is a perfect square', q: `${n} × k`, ...N(k), long: true, hint: 'In a perfect square every prime has an even power. Break the number into primes and look for odd powers.',
+      ex: ol([`${n} = ${fct(n)}.`, `The prime${odd.length > 1 ? 's' : ''} with an odd power: ${odd.join(', ')}.`, `k has to supply one more of each: k = ${odd.join(' × ')} = ${Bd(k)}.`]) };
+  };
+  T.divis.count = () => {
+    let a, b; do { a = pick([2, 3, 4, 5, 6]); b = pick([3, 5, 7, 9]); } while (a === b || b % a === 0); const N0 = 10 * R(5, 30), L = lcm(a, b), fa = Math.floor(N0 / a), fb = Math.floor(N0 / b), fl = Math.floor(N0 / L);
+    return { prompt: 'How many whole numbers?', q: `From 1 to ${N0}, divisible by ${a} or by ${b}`, ...N(fa + fb - fl), long: true, hint: `Count each, then take away the ones you counted twice: the multiples of ${L}. Round each division down.`,
+      ex: ol([`Multiples of ${a}: ${N0} ÷ ${a} → ${fa}.`, `Multiples of ${b}: ${N0} ÷ ${b} → ${fb}.`, `Counted twice (multiples of ${L}): ${N0} ÷ ${L} → ${fl}.`, `${fa} + ${fb} − ${fl} = ${Bd(fa + fb - fl)}.`]) };
+  };
+  G.divis = L => variant(L, [
+    [1, () => T.divis.rule()],
+    [2, () => T.divis.prime()],
+    [3, () => T.divis.gl()],
+    [4, () => T.divis.gl({ t: 'lcm' })],
+    [5, () => T.divis.rem()],
+    [5, () => T.divis.rule({ hard: true })],
+    [6, () => T.divis.prime({ big: true })],
+    [7, () => T.divis.lpf()],
+    [8, () => T.divis.ndiv()],
+    [9, () => T.divis.sqk()],
+    [10, () => T.divis.count()],
+  ]);
+
+  // ---------- compare sizes ----------
+  T.comp = {};
+  const choose = (items, prompt, hint, steps) => {
+    const vs = items.map(i => i.v);
+    if (new Set(vs.map(v => v.toFixed(7))).size < items.length) return null;
+    const small = prompt.includes('smallest'), best = items.reduce((a, i) => (small ? i.v < a.v : i.v > a.v) ? i : a), s = shuffle(items);
+    return { prompt: 'Choose one', q: prompt, long: true, ...MCfixed(s.map(i => i.h), s.indexOf(best)), hint, ex: ol(steps(s, best, small)) };
+  };
+  const retry = f => { for (let i = 0; i < 400; i++) { const r = f(); if (r) return r; } throw new Error('comp retry'); };
+  const wd = s => s ? 'smallest' : 'largest';
+  T.comp.dec = () => retry(() => {
+    const a = R(2, 8), vals = [a / 10, rnd(a / 10 + R(1, 9) / 100), rnd(a / 10 - R(1, 9) / 100), rnd(a / 10 + R(1, 9) / 1000)], pr = pick(['Which is largest?', 'Which is smallest?']);
+    const k = Math.max(...vals.map(decPlaces));
+    return choose(vals.map(v => ({ h: num(v), v })), pr, 'Give them all the same number of decimal places, then compare them like whole numbers.',
+      (s, b, sm) => [`With ${k} decimal places each: ${s.map(i => fx(i.v, k)).join(', ')}.`, `Compare ${s.map(i => Math.round(i.v * 10 ** k)).join(', ')}: the ${wd(sm)} is ${Math.round(b.v * 10 ** k)}, so ${Bd(b.h)}.`]);
+  });
+  T.comp.frac = (o = {}) => retry(() => {
+    const its = Array.from({ length: 4 }, () => { let d, n; if (o.close) { d = R(11, 25); n = R(Math.floor(d * .6), Math.floor(d * .8)); } else { do { d = R(3, 12); n = R(1, d - 1); } while (gcd(n, d) > 1); } return { h: F(n, d), v: n / d, n, d }; });
+    if (its.some(i => Math.abs(i.v - .5) < 1e-9)) return null;
+    const pr = o.close ? 'Which is largest?' : pick(['Which is largest?', 'Which is smallest?']);
+    return choose(its, pr, 'Compare each with ½ first. For two that are close, cross-multiply: a/b is bigger than c/d when a × d is bigger than c × b.', (s, b, sm) => {
+      const st = [], hi = s.filter(i => i.v > .5), lo = s.filter(i => i.v < .5), pool = sm ? (lo.length ? lo : s) : (hi.length ? hi : s);
+      if (hi.length && lo.length) st.push(`Compared with ½: ${hi.map(i => i.h).join(', ')} ${hi.length > 1 ? 'are' : 'is'} more than ½, and ${lo.map(i => i.h).join(', ')} ${lo.length > 1 ? 'are' : 'is'} less.`);
+      if (pool.length > 1) { const r = pool.filter(i => i !== b).sort((x, y) => sm ? x.v - y.v : y.v - x.v)[0];
+        st.push(`Cross-multiply ${b.h} and ${r.h}: ${b.n} × ${r.d} = ${b.n * r.d} and ${r.n} × ${b.d} = ${r.n * b.d}.`);
+        if (pool.length > 2) st.push(`${b.h} also beats ${pool.filter(i => i !== b && i !== r).map(i => i.h).join(' and ')} the same way.`); }
+      st.push(`So the ${wd(sm)} is ${Bd(b.h)}.`); return st; });
+  });
+  T.comp.mixed = () => retry(() => {
+    const a = R(5, 8), b = R(55, 85), c = R(55, 85), [dn, dd, dt] = pick([[5, 6, '≈ 0.833'], [2, 3, '≈ 0.667'], [5, 8, '= 0.625'], [7, 8, '= 0.875'], [3, 4, '= 0.75']]), pr = pick(['Which is largest?', 'Which is smallest?']);
+    const its = [{ h: F(a, 9), v: a / 9, t: `${F(a, 9)} = 0.${String(a).repeat(3)}…` }, { h: num(b / 100), v: b / 100, t: num(b / 100) }, { h: c + '%', v: c / 100, t: `${c}% = ${num(c / 100)}` }, { h: F(dn, dd), v: dn / dd, t: `${F(dn, dd)} ${dt}` }];
+    const vs = its.map(i => i.v).sort(); for (let i = 1; i < 4; i++) if (vs[i] - vs[i - 1] < .004) return null;
+    return choose(its, pr, 'Turn everything into a decimal, then compare.', (s, bb, sm) => [`As decimals: ${s.map(i => i.t).join(', ')}.`, `The ${wd(sm)} is ${Bd(bb.h)}.`]);
+  });
+  T.comp.root = () => retry(() => {
+    const m = R(5, 30), r = Math.sqrt(m); if (Number.isInteger(r)) return null;
+    const t = Math.round(r * 10) / 10, k = Math.round(r * 3) + 1;
+    const its = [{ h: S(m), v: r, s: m, t: `(${S(m)})² = ${m}` }, { h: num(rnd(t + .1)), v: rnd(t + .1), s: rnd((t + .1) ** 2), t: `${num(rnd(t + .1))}² = ${num(rnd((t + .1) ** 2))}` }, { h: num(rnd(t - .1)), v: rnd(t - .1), s: rnd((t - .1) ** 2), t: `${num(rnd(t - .1))}² = ${num(rnd((t - .1) ** 2))}` }, { h: F(k, 3), v: k / 3, s: k * k / 9, t: `(${F(k, 3)})² = ${F(k * k, 9)} ≈ ${num(Math.round(k * k / 9 * 100) / 100)}` }];
+    return choose(its, 'Which is largest?', 'Square everything: the root goes away, and the order stays the same for positive numbers.', (s, b) => [`Square each one: ${s.map(i => i.t).join(', ')}.`, `The biggest square belongs to ${Bd(b.h)}.`]);
+  });
+  T.comp.plug = (o = {}) => retry(() => {
+    const x = o.unit ? pick([0.25, 0.5, 0.1, 0.04, 0.8, 0.36, 0.64, 0.16]) : pick([-0.5, -0.2, -0.8, -2, -3, -0.25]), f3 = v => (Math.abs(Math.round(v * 1000) / 1000 - v) > 1e-9 ? '≈ ' : '= ') + num(Math.round(v * 1000) / 1000);
+    const its = o.unit ? [{ h: 'x', v: x }, { h: P('x', 2), v: x * x }, { h: S('x'), v: Math.sqrt(x) }, { h: F(1, 'x'), v: 1 / x }] : [{ h: 'x', v: x }, { h: P('x', 2), v: x * x }, { h: P('x', 3), v: x ** 3 }, { h: F(1, 'x'), v: 1 / x }];
+    const sm = Math.random() < .5;
+    return choose(its, `If x = ${num(x)}, which is ${wd(sm)}?`, o.unit ? 'Between 0 and 1, squaring makes a number smaller and a root makes it bigger. Or just put the number in.' : 'Put the number in. Even powers are positive, odd powers and 1/x keep the minus.',
+      (s, b) => [`With x = ${num(x)}: ${s.map(i => `${i.h} ${f3(i.v)}`).join(', ')}.`, `The ${wd(sm)} is ${b.h}, so ${Bd(b.h)}.`]);
+  });
+  T.comp.samexp = () => retry(() => sameExp(shuffle([[2, 3], [3, 2], [5, 1], [6, 1], [2, 2], [7, 1], [10, 1], [3, 1]]).slice(0, 4), R(5, 20), 'Which is largest?'));
+  G.comp = L => variant(L, [
+    [1, () => T.comp.dec()],
+    [2, () => T.comp.frac()],
+    [3, () => T.comp.mixed()],
+    [4, () => T.comp.root()],
+    [5, () => T.comp.plug()],
+    [6, () => T.comp.plug({ unit: true })],
+    [7, () => T.comp.samexp()],
+    [8, () => T.comp.frac({ close: true })],
+  ]);
+
+  // ---------- order of operations & signs ----------
+  T.ops = {};
+  T.ops.order = (o = {}) => {
+    const t = o.t || pick(['a', 'b', 'c', 'd']);
+    if (t === 'a') { const a = R(2, 20), b = R(2, 9), c = R(2, 9);
+      return { q: `${a} + ${b} × ${c}`, ...N(a + b * c), hint: 'Multiply and divide before you add and subtract.', ex: ol([`Multiply first: ${b} × ${c} = ${b * c}.`, `${a} + ${b * c} = ${Bd(a + b * c)}.`]) }; }
+    if (t === 'b') { const a = R(20, 60), b = R(2, 9), c = R(2, 9), e = R(2, 9), d = e * R(2, 9), v = a - b * c + d / e;
+      return { q: `${a} − ${b} × ${c} + ${d} ÷ ${e}`, ...N(v), long: true, hint: 'First × and ÷, then + and − from left to right.', ex: ol([`× and ÷ first: ${b} × ${c} = ${b * c} and ${d} ÷ ${e} = ${d / e}.`, `Then left to right: ${a} − ${b * c} + ${d / e} = ${Bd(num(v))}.`]) }; }
+    if (t === 'c') { let a, b; do { a = R(1, 9); b = R(5, 15); } while (a === b); const c = R(2, 9);
+      return { q: `(${a} − ${b}) × ${c}`, ...N((a - b) * c), hint: 'Brackets first.', ex: ol([`Brackets first: ${a} − ${b} = ${num(a - b)}.`, `${num(a - b)} × ${c} = ${Bd(num((a - b) * c))}.`]) }; }
+    let a, b, c, d; do { a = R(10, 50); b = R(2, 5); c = R(1, 9); d = R(1, 9); } while (c === d);
+    const in1 = c - d, sq = in1 * in1, v = a - b * sq;
+    return { q: `${a} − ${b} × ${P(`(${c} − ${d})`, 2)}`, ...N(v), long: true, hint: 'Brackets, then powers, then ×, then −.', ex: ol([`Brackets: ${c} − ${d} = ${num(in1)}.`, `Power: ${par(in1)}² = ${sq}.`, `Multiply: ${b} × ${sq} = ${b * sq}.`, `${a} − ${b * sq} = ${Bd(num(v))}.`]) };
+  };
+  T.ops.minus = (o = {}) => {
+    const t = o.t || pick(['sum', 'mm', 'pow']);
+    if (t === 'pow') { const n = R(2, 6), e = pick([3, 4, 5]), neg = Math.random() < .5, v = neg ? -(n ** e) : (-n) ** e;
+      return { q: neg ? `−${P(n, e)}` : P(`(−${n})`, e), ...N(v), hint: 'Without brackets the power touches only the number. With brackets the minus is raised too.',
+        ex: ol(neg ? [`No brackets, so the power applies only to ${n}: −(${P(n, e)}).`, `${P(n, e)} = ${n ** e}, so the answer is ${Bd(num(v))}.`] : [`The minus is inside the brackets, so it is raised too. The power ${e} is ${e % 2 ? 'odd, so the answer is negative' : 'even, so the answer is positive'}.`, `${P(n, e)} = ${n ** e}, so ${P(`(−${n})`, e)} = ${Bd(num(v))}.`]) }; }
+    if (t === 'mm') { let a, b, c, e; do { a = R(1, 9); b = R(2, 6); c = R(2, 6); e = pick([2, 3, 4, 6]); } while ((b * c) % e);
+      const m = b * c / e;
+      return { q: `${a} − ${b} × (−${c}) ÷ ${e}`, ...N(a + m), hint: '× and ÷ first. Then minus a negative is plus.', ex: ol([`${b} × (−${c}) = −${b * c}.`, `−${b * c} ÷ ${e} = −${m}.`, `${a} − (−${m}) = ${a} + ${m} = ${Bd(a + m)}.`]) }; }
+    const a = R(2, 6), b = R(2, 4), v = -(a * a) + (-b) ** 3;
+    return { q: `−${P(a, 2)} + ${P(`(−${b})`, 3)}`, ...N(v), hint: '−a² is −(a²). A negative number to an odd power stays negative.',
+      ex: ol([`−${a}² = −(${a}²) = −${a * a}.`, `(−${b})³ = −${b ** 3}, because an odd power keeps the minus.`, `−${a * a} + (−${b ** 3}) = −${a * a} − ${b ** 3} = ${Bd(num(v))}.`]) };
+  };
+  T.ops.abs = () => {
+    let a, b, c, d; do { a = R(-9, 9); b = R(-9, 9); c = R(-9, 9); d = R(-9, 9); } while (a - b >= 0 && c + d >= 0);
+    const x = a - b, y = c + d, v = Math.abs(x) - Math.abs(y);
+    return { q: `|${num(a)} − ${par(b)}| − |${num(c)} + ${par(d)}|`, ...N(v), long: true, hint: 'Work out what is inside each | | first. Then drop any minus sign it has.',
+      ex: ol([`First: ${num(a)} − ${par(b)} = ${num(x)}, and |${num(x)}| = ${Math.abs(x)}.`, `Second: ${num(c)} + ${par(d)} = ${num(y)}, and |${num(y)}| = ${Math.abs(y)}.`, `${Math.abs(x)} − ${Math.abs(y)} = ${Bd(num(v))}.`]) };
+  };
+  T.ops.brack = () => {
+    const a = R(2, 5), b = R(2, 9), c = R(2, 9), v = a * a - b * (c + a);
+    return { q: `${P(`(−${a})`, 2)} − ${b} × [${c} − (−${a})]`, ...N(v), long: true, hint: 'Work from the inside out. Two minus signs side by side make a plus.',
+      ex: ol([`(−${a})² = ${a * a}.`, `Inside the square brackets: ${c} − (−${a}) = ${c} + ${a} = ${c + a}.`, `${b} × ${c + a} = ${b * (c + a)}.`, `${a * a} − ${b * (c + a)} = ${Bd(num(v))}.`]) };
+  };
+  T.ops.formula = (o = {}) => {
+    const t = o.t || pick(['xy', 'dsq', 'sq']);
+    if (t === 'dsq') { let s, d; do { s = pick([40, 50, 60, 70, 80, 90, 100, 120, 150, 200]); d = R(1, 9); } while ((s + d) % 2);
+      const a = (s + d) / 2, b = (s - d) / 2;
+      return { q: `${P(a, 2)} − ${P(b, 2)}`, ...N(d * s), hint: 'Don\'t square anything. a² − b² = (a − b)(a + b).', ex: ol([`a² − b² = (a − b)(a + b).`, `${a} − ${b} = ${d} and ${a} + ${b} = ${s}.`, `${d} × ${s} = ${Bd(d * s)}.`]) }; }
+    if (t === 'sq') { let a, b; do { b = R(1, 6); a = R(2, 9) * 10 - b; } while (a < 7);
+      return { q: `${P(a, 2)} + 2 · ${a} · ${b} + ${P(b, 2)}`, ...N((a + b) ** 2), long: true, hint: 'This is the pattern a² + 2ab + b². What is it short for?', ex: ol([`a² + 2ab + b² = (a + b)², with a = ${a} and b = ${b}.`, `(${a} + ${b})² = ${a + b}² = ${Bd((a + b) ** 2)}.`]) }; }
+    let x, y; do { x = R(-5, 5); y = R(-5, 5); } while (!x || !y || x === y);
+    return { prompt: `x = ${num(x)}, y = ${num(y)}`, q: `${P('x', 2)} − 2xy + ${P('y', 2)}`, ...N((x - y) ** 2), hint: 'Spot the pattern before you put the numbers in: x² − 2xy + y² = (x − y)².',
+      ex: ol([`x² − 2xy + y² = (x − y)².`, `x − y = ${num(x)} − ${par(y)} = ${num(x - y)}.`, `${par(x - y)}² = ${Bd((x - y) ** 2)}.`]) };
+  };
+  G.ops = L => variant(L, [
+    [1, () => T.ops.order({ t: 'a' })],
+    [2, () => T.ops.order({ t: 'b' })],
+    [3, () => T.ops.order({ t: 'c' })],
+    [4, () => T.ops.minus({ t: 'sum' })],
+    [5, () => T.ops.order({ t: 'd' })],
+    [6, () => T.ops.minus({ t: 'mm' })],
+    [7, () => T.ops.abs()],
+    [8, () => T.ops.brack()],
+    [9, () => T.ops.formula()],
+  ]);
+
+
+  // ================= lessons for every skill =================
+  const by = (i, a) => a[i % a.length];
+  const L5 = (t, s, w, st, ex, why, make) => ({ title: t, sub: s, when: w, steps: st, ex, why, make });
+  const M = '−';
+
+  LESSONS.add = [
+    L5('Left to right', 'Add by place value, biggest part first', 'Two numbers with no round number nearby.',
+      ['Keep the first number whole.', 'Split the second number into hundreds, tens and ones.', 'Add or take away one part at a time, starting with the biggest.'],
+      { prompt: 'Calculate', q: '568 + 274', steps: ['Split 274 into 200 + 70 + 4.', '568 + 200 = 768.', '768 + 70 = 838.', '838 + 4 = <b>842</b>.'] },
+      'Starting with the biggest part means the first step already tells you roughly how big the answer is, so a slip stands out at once.',
+      i => T.add.ltr({ big: i >= 3, sub: i % 2 === 1 })),
+    L5('Round and fix', 'Use the round number next door', 'One number is just below or just above a round number, like 98, 297 or 403.',
+      ['Write it as the round number plus or minus a small amount.', 'Do the easy sum with the round number.', 'Fix it: undo the small amount you added or took away by mistake.'],
+      { prompt: 'Calculate', q: `645 ${M} 298`, steps: [`298 = 300 ${M} 2.`, `645 ${M} 300 = 345.`, 'You took away 2 too many, so add 2 back: 345 + 2 = <b>347</b>.'] },
+      `Taking away 300 takes 2 more than taking away 298, so the answer comes out 2 too small. That is why the fix for a subtraction goes up, not down.`,
+      i => T.add.round({ big: i >= 2, sub: by(i, [false, true, true, false, true, true]) })),
+    L5('Count up to subtract', 'Like giving change in a shop', `Subtracting from a round number (1000 ${M} 368), or two numbers that are close together.`,
+      ['Start at the smaller number.', 'Jump up to the next round ten, then the next round hundred, then up to the bigger number.', 'Add the jumps. That is the answer.'],
+      { prompt: 'Calculate', q: `1000 ${M} 368`, steps: ['368 + 2 = 370.', '370 + 30 = 400.', '400 + 600 = 1000.', 'The jumps add up to 2 + 30 + 600 = <b>632</b>.'] },
+      'A subtraction asks how far apart two numbers are. You can measure that distance upward, and the round stops mean there is never any borrowing.',
+      i => T.add.countup({ t: by(i, ['thou', 'mid', 'thou', 'four', 'mid', 'four']) })),
+    L5('Decimals', 'Same number of places, then whole numbers', 'Adding or taking away decimals with a different number of digits after the point.',
+      ['Add zeros so every number has the same number of decimal places.', 'Work with the digits as whole numbers.', 'Put the point back the same number of places from the right.'],
+      { prompt: 'Calculate', q: `12.7 ${M} 4.85`, steps: [`Same number of decimal places: 12.70 ${M} 4.85.`, `Count in hundredths: 1270 ${M} 485 = 785.`, 'Put the point back 2 places from the right: <b>7.85</b>.'] },
+      null,
+      i => T.add.dec({ three: i >= 4 })),
+    L5('Plus and minus signs', 'Collect the pluses and the minuses', 'A chain of several numbers with negatives or double signs.',
+      [`Fix double signs first: ${M} (${M}5) becomes + 5, and + (${M}5) becomes ${M} 5.`, 'Add up everything with a plus.', 'Add up everything with a minus.', 'Subtract once at the end.'],
+      { prompt: 'Calculate', q: `23 ${M} (${M}15) + (${M}41) ${M} 6`, steps: [`Fix the double signs: 23 + 15 ${M} 41 ${M} 6.`, 'The plus terms: 23 + 15 = 38.', 'The minus terms: 41 + 6 = 47.', `38 ${M} 47 = <b>${M}9</b>.`] },
+      'In a chain of + and ' + M + ' you can take the numbers in any order, as long as each sign stays with its number. One subtraction at the end is where slips are least likely.',
+      i => T.add.signs(i >= 5 ? { dec: true } : { big: i >= 3 })),
+  ];
+
+  LESSONS.mul = [
+    L5('Split into parts', 'Multiply each place, then add', 'A bigger number times a small one, like 68 × 7 or 14 × 23.',
+      ['Split the bigger number by place value (68 = 60 + 8).', 'Multiply each part.', 'Add the results.'],
+      { prompt: 'Calculate', q: '68 × 7', steps: ['68 = 60 + 8.', '60 × 7 = 420.', '8 × 7 = 56.', '420 + 56 = <b>476</b>.'] },
+      null,
+      i => T.mul.split(by(i, [{}, {}, { two: 'teen' }, { big: true }, { two: 'teen' }, { two: 'mid' }]))),
+    L5('Round one factor and fix', 'Times 50, minus one 16', 'One factor is just below or above a round number: 49, 98, 101, 199.',
+      ['Write it as the round number plus or minus a small amount (49 = 50 ' + M + ' 1).', 'Multiply by the round number.', 'Multiply by the small amount.', 'Take it away (or add it) to fix.'],
+      { prompt: 'Calculate', q: '16 × 49', steps: [`49 = 50 ${M} 1.`, '16 × 50 = 800.', '16 × 1 = 16.', `800 ${M} 16 = <b>784</b>.`] },
+      null,
+      i => T.mul.round({ big: i >= 3 })),
+    L5('Friendly multipliers', '×5, ×25, ×125, and halve-and-double', 'One factor is 5, 25, 50 or 125, or one is even and the other ends in 5.',
+      ['× 5 is × 10 then ÷ 2.', '× 25 is × 100 then ÷ 4, and × 50 is × 100 then ÷ 2.', '× 125 is × 1000 then ÷ 8.', 'Or halve one factor and double the other until it is easy: 16 × 35 = 8 × 70.'],
+      { prompt: 'Calculate', q: '36 × 25', steps: ['25 is 100 ÷ 4.', '36 ÷ 4 = 9.', '9 × 100 = <b>900</b>.'] },
+      '4 × 25 = 100 and 8 × 125 = 1000. So multiplying by 25 gives the same as multiplying by 100 and then sharing into 4.',
+      i => i === 5 ? T.mul.group() : T.mul.half({ t: by(i, ['x5', 'x25', 'x50', 'x125', 'dh']) })),
+    L5('Times 11', 'Put the digit sum in the middle', 'Any two-digit number times 11.',
+      ['Write the two digits with a gap between them.', 'Put their sum in the gap.', 'If the sum is 10 or more, carry the 1 into the first digit.'],
+      { prompt: 'Calculate', q: '76 × 11', steps: ['The digits are 7 and 6.', '7 + 6 = 13: write the 3 in the middle and carry 1.', '7 + 1 = 8, so the answer is <b>836</b>.'] },
+      '76 × 11 = 760 + 76. The tens digit of the answer collects one 7 from 760 and one 6 from 76, which is why it is the digit sum.',
+      () => T.mul.e11()),
+    L5('Around a middle number', '47 × 53 = 50² ' + M + ' 3²', 'Two numbers the same distance from a round number, like 38 × 42 or 47 × 53.',
+      ['Find the number halfway between them.', 'Square it.', 'Take away the square of how far each one is from it.'],
+      { prompt: 'Calculate', q: '47 × 53', steps: ['Halfway between them is 50, and each is 3 away from it.', `So 47 × 53 = 50² ${M} 3².`, `2500 ${M} 9 = <b>2491</b>.`] },
+      `(50 ${M} 3)(50 + 3) = 50² ${M} 3². The two middle parts, ${M}3 × 50 and +3 × 50, cancel out.`,
+      i => T.mul.mid({ hard: i >= 3 })),
+    L5('Near 100', 'Two numbers just below or above 100', 'Both numbers are close to 100, like 96 × 93 or 104 × 107.',
+      ['Find how far each number is from 100.', 'First part: take one number and move it by the other one\'s distance (down if below 100, up if above).', 'Last two digits: multiply the two distances. Write 6 as 06.', 'Put them side by side.'],
+      { prompt: 'Calculate', q: '96 × 93', steps: ['96 is 4 below 100 and 93 is 7 below.', `First part: 96 ${M} 7 = 89 (93 ${M} 4 gives the same).`, 'Last two digits: 4 × 7 = 28.', 'Together: <b>8928</b>.'] },
+      `(100 ${M} 4)(100 ${M} 7) = 100 × (100 ${M} 4 ${M} 7) + 4 × 7 = 8900 + 28.`,
+      i => T.mul.near100({ up: i >= 3 })),
+    L5('Decimal points', 'Multiply whole numbers, then count places', 'Decimals like 0.6 × 0.07, or numbers with zeros at the end.',
+      ['Ignore the points and multiply the digits as whole numbers.', 'Count the decimal places in both numbers together.', 'The answer has that many decimal places.'],
+      { prompt: 'Calculate', q: '0.6 × 0.07', steps: ['Ignore the points: 6 × 7 = 42.', '0.6 has 1 decimal place and 0.07 has 2: 3 in total.', 'Put 42 back with 3 decimal places: <b>0.042</b>.'] },
+      null,
+      i => T.mul.dec(by(i, [{ t: 'small' }, { t: 'small' }, {}, {}, { t: 'neg' }, {}]))),
+  ];
+
+  LESSONS.div = [
+    L5('Split the number', 'Divide a round chunk, then the rest', 'A 3- or 4-digit number divided by a small number.',
+      ['Find a round multiple of the divisor just below the number (× 10, × 20, × 100).', 'Divide that chunk.', 'Divide what is left.', 'Add the two answers.'],
+      { prompt: 'Calculate', q: '744 ÷ 6', steps: ['744 = 600 + 144.', '600 ÷ 6 = 100.', '144 ÷ 6 = 24.', '100 + 24 = <b>124</b>.'] },
+      null,
+      i => T.div.split(by(i, [{}, {}, { t: 'teen' }, { t: 'teen' }, { t: 'two' }, { t: 'half' }]))),
+    L5('Divide in steps', '÷ 24 is ÷ 4, then ÷ 6', 'The divisor breaks into small numbers: 12, 15, 18, 24, 36, 45.',
+      ['Write the divisor as a product of two small numbers (24 = 4 × 6).', 'Divide by one of them.', 'Divide the result by the other.'],
+      { prompt: 'Calculate', q: '1248 ÷ 24', steps: ['24 = 4 × 6.', '1248 ÷ 4 = 312.', '312 ÷ 6 = <b>52</b>.'] },
+      'Sharing into 24 groups is the same as sharing into 4 groups and then splitting each of those into 6.',
+      () => T.div.shrink()),
+    L5('Friendly divisors', '÷ 25 is × 4 ÷ 100', 'Dividing by 5, 25, 50, 125, or by 0.5, 0.25, 0.2.',
+      ['÷ 5 is × 2 then ÷ 10.', '÷ 25 is × 4 then ÷ 100, and ÷ 50 is × 2 then ÷ 100.', '÷ 125 is × 8 then ÷ 1000.', '÷ 0.25 is × 4, ÷ 0.5 is × 2, ÷ 0.2 is × 5.'],
+      { prompt: 'Calculate', q: '340 ÷ 25', steps: ['÷ 25 is × 4 then ÷ 100.', '340 × 4 = 1360.', '1360 ÷ 100 = <b>13.6</b>.'] },
+      '25 is 100 ÷ 4. Dividing by a smaller number gives a bigger answer, so dividing by 25 gives 4 times what dividing by 100 gives.',
+      i => T.div.friendly(by(i, [{ t: '5' }, { t: '25' }, { t: 'd' }, { t: '125' }, { t: '50', dec: true }, { t: 'd' }]))),
+    L5('Move the decimal point', 'Make the divisor whole', 'Dividing by a decimal, like 4.2 ÷ 0.06.',
+      ['Move the point to the right in the number you divide by until it is whole.', 'Move the point the same number of places in the other number.', 'Divide as usual.'],
+      { prompt: 'Calculate', q: '4.2 ÷ 0.06', steps: ['Move the point 2 places right in both: 420 ÷ 6.', '420 ÷ 6 = <b>70</b>.'] },
+      'Multiplying both numbers by the same amount does not change a division, just as ' + F(1, 2) + ' = ' + F(10, 20) + '.',
+      () => T.div.point()),
+    L5('Cancel first', 'Divide before you multiply', 'A multiplication and a division together, like 36 × 35 ÷ 14.',
+      ['Look for a number that goes into the divisor and into one of the factors.', 'Divide both by it.', 'Keep going until the divisor is gone, then multiply what is left.'],
+      { prompt: 'Calculate', q: '36 × 35 ÷ 14', steps: ['35 and 14 share 7: 35 ÷ 7 = 5 and 14 ÷ 7 = 2.', '36 ÷ 2 = 18, so the 2 is gone too.', '18 × 5 = <b>90</b>.'] },
+      null,
+      () => T.div.cancel()),
+  ];
+
+  LESSONS.sq = [
+    L5('From a square you know', 'Climb one step at a time', 'Squares up to about 25.',
+      ['Know the squares up to 20 by heart.', 'From one you know, the next square is that square plus both numbers.', 'For example 16² = 256, so 17² = 256 + 16 + 17.'],
+      { prompt: 'Calculate', q: P(17, 2), steps: ['16² = 256.', 'To go one up, add both numbers: 256 + 16 + 17 = <b>289</b>.'] },
+      '(n + 1)² = n² + n + (n + 1). Picture a square of dots: to make it one bigger, you add a row and a column.',
+      i => T.sq.basic({ big: i > 0 })),
+    L5('Ending in 5', '65² = 6 × 7, then 25', 'Any number that ends in 5.',
+      ['Take the part before the 5.', 'Multiply it by the next number up.', 'Write 25 after it.'],
+      { prompt: 'Calculate', q: P(65, 2), steps: ['The part before the 5 is 6, and the next number up is 7.', '6 × 7 = 42.', 'Write 25 after it: <b>4225</b>.'] },
+      '(10a + 5)² = 100 × a × (a + 1) + 25. The last two digits are always 25.',
+      i => T.sq.five({ k: i < 4 ? R(2, 9) : R(10, 12) })),
+    L5('Near a round number', '(a ± b)² = a² ± 2ab + b²', 'Any two-digit number, split into a round ten and a small part.',
+      ['Split it into the nearest round ten and the small difference (32 = 30 + 2, 49 = 50 ' + M + ' 1).', 'Square the round part.', 'Add or take away 2 × round × small.', 'Add the small part squared.'],
+      { prompt: 'Calculate', q: P(32, 2), steps: ['32 = 30 + 2.', '30² = 900, 2 × 30 × 2 = 120, 2² = 4.', '900 + 120 + 4 = <b>1024</b>.'] },
+      null,
+      i => T.sq.near(i < 3 ? { lo: 21, hi: 40 } : {})),
+    L5('Near 50 and 100', 'Count hundreds, then add d²', 'Numbers from about 40 to 60, or close to 100.',
+      ['Near 50: (50 ± d)² is (25 ± d) hundreds, plus d².', 'Near 100: (100 ± d)² is (100 ± 2d) hundreds, plus d².', 'Write d² as two digits (09, not 9).'],
+      { prompt: 'Calculate', q: P(53, 2), steps: ['53 is 3 above 50.', '25 + 3 = 28, so 2800.', '3² = 9.', '2800 + 9 = <b>2809</b>.'] },
+      `(50 + d)² = 2500 + 100d + d², and 2500 + 100d is just (25 + d) hundreds. Near 100 it works the same way with 10000 + 200d.`,
+      i => T.sq.fifty({ hundred: i >= 3, up: i === 3 })),
+    L5('Decimals, cubes and other powers', 'Small powers worth knowing', 'Decimal squares like 1.2², and powers like 2⁸, 3⁴ or 7³.',
+      ['Decimal squares: square the digits, then double the number of decimal places.', 'Cubes: the square times the number once more.', 'Powers of 2: double from an anchor you know (2⁵ = 32, 2¹⁰ = 1024).', `Watch the minus: ${M}3² is ${M}9, but (${M}3)² is 9.`],
+      { prompt: 'Calculate', q: P(1.2, 2), steps: ['Ignore the point: 12² = 144.', '1.2 has 1 decimal place, so the square has 2: <b>1.44</b>.'] },
+      null,
+      i => by(i, [() => T.sq.dec(), () => T.sq.pw({ t: 'cube' }), () => T.sq.pw({ t: '2' }), () => T.sq.dec(), () => T.sq.pw({ t: '3' }), () => T.ops.minus({ t: 'pow' })])()),
+  ];
+
+  LESSONS.root = [
+    L5('Bracket and last digit', 'Tens from the size, ones from the end', 'Square roots of whole numbers up to 10000.',
+      ['Find the two round tens it sits between (40² = 1600, 50² = 2500).', 'Use the last digit: a square ending in 1 has a root ending in 1 or 9, 4 → 2 or 8, 9 → 3 or 7, 6 → 4 or 6, 5 → 5, 0 → 0.', 'Two choices left? Compare with the square of the middle (45² = 2025).'],
+      { prompt: 'Calculate', q: S(2116), steps: ['40² = 1600 and 50² = 2500, so the root is in the 40s.', '2116 ends in 6, so the root ends in 4 or 6: 44 or 46.', '45² = 2025. 2116 is bigger, so the root is <b>46</b>.'] },
+      'Only the last digit of a number decides the last digit of its square. 4 × 4 = 16 and 6 × 6 = 36 both end in 6, which is why two choices are left.',
+      i => i === 0 ? T.root.mem({ big: true }) : T.root.bracket({ lo: 21, hi: i < 3 ? 40 : 99 })),
+    L5('Zeros and decimals in pairs', 'Each pair under the root gives one', 'Roots of numbers like 640000 or 0.0049.',
+      ['Split off the zeros in pairs: each 00 under the root gives one 0 in the answer.', 'Decimals: each pair of decimal places under the root gives one decimal place in the answer.', 'For a cube root, count in threes instead.'],
+      { prompt: 'Calculate', q: S(0.0049), steps: ['0.0049 = 49 ÷ 10000.', `${S(49)} = 7 and ${S(10000)} = 100.`, '7 ÷ 100 = <b>0.07</b>.'] },
+      null,
+      i => T.root.zeros({ t: by(i, ['dec', 'zeros', 'dec', 'zeros', 'cube', 'dec']) })),
+    L5('Split into known squares', 'The root of a product or a fraction', 'Fractions under the root, or numbers that hide a square you know.',
+      [`The root of a fraction is the root of the top over the root of the bottom.`, `The root of a product is the product of the roots: ${S('4 × 81')} = 2 × 9.`, 'Even numbers: try dividing by 4 first. Digit sum 9: try dividing by 9.'],
+      { prompt: 'Calculate', q: S(324), steps: ['324 ÷ 4 = 81, so 324 = 4 × 81.', `${S(4)} = 2 and ${S(81)} = 9.`, '2 × 9 = <b>18</b>.'] },
+      null,
+      i => T.root.factor({ t: i % 2 ? 'hide' : 'frac' })),
+    L5('Roots of powers', 'Halve the exponent', 'Roots of powers like ' + S(P(2, 10)) + ', and cube roots.',
+      ['A square root halves the exponent.', 'A cube root divides the exponent by 3.', 'Know the cubes up to 10: 8, 27, 64, 125, 216, 343, 512, 729, 1000.'],
+      { prompt: 'Calculate', q: S(P(2, 10)), steps: ['A square root halves the exponent: 10 ÷ 2 = 5.', `So ${S(P(2, 10))} = ${P(2, 5)} = <b>32</b>.`] },
+      `${P(2, 5)} × ${P(2, 5)} = ${P(2, 10)}, so ${P(2, 5)} is the number that times itself gives ${P(2, 10)}.`,
+      i => T.root.pw({ t: by(i, ['cube', 'sq', 'cube', 'nth', 'sq', 'nth']) })),
+    L5('Pythagorean triples', 'Spot 3-4-5 and its friends', `Roots of a sum of two squares, like ${S('9² + 12²')}. These come up in right triangles.`,
+      ['Know the triples: 3-4-5, 5-12-13, 8-15-17, 7-24-25, 20-21-29.', 'Look for a multiple: 9 and 12 are 3 × 3 and 3 × 4.', 'Scale the third number the same way.'],
+      { prompt: 'Calculate', q: S('9² + 12²'), steps: ['9 and 12 are 3 × 3 and 3 × 4, from the 3-4-5 triple.', 'So the root is 3 × 5 = <b>15</b>.', 'Check: 81 + 144 = 225 = 15².'] },
+      null,
+      () => T.root.trip()),
+  ];
+
+  LESSONS.simp = [
+    L5('Pull out a square', `${S(72)} = 6${S(2)}`, 'Any root that is not a whole number.',
+      ['Find the biggest square that goes into the number: 4, 9, 16, 25, 36, 49, 64, 81, 100.', 'Split the number into that square times the rest.', 'Take the root of the square out in front.'],
+      { prompt: 'Simplify', q: S(72), steps: ['The biggest square in 72 is 36: 72 = 36 × 2.', `${S(36)} = 6, so ${S(72)} = <b>6${S(2)}</b>.`] },
+      'If you pick a smaller square, like 4, you get 2' + S(18) + ' and have to go again. The biggest one does it in a single step.',
+      i => T.simp.pull({ big: i >= 3 })),
+    L5('Like roots add', `Count the ${S(3)}s`, 'Adding or taking away roots.',
+      ['Simplify every root first.', `Roots with the same number under them add like apples: 2${S(3)} + 3${S(3)} = 5${S(3)}.`, `Different roots stay apart: ${S(2)} + ${S(3)} is not ${S(5)}.`],
+      { prompt: 'Simplify', q: `${S(12)} + ${S(27)}`, steps: [`${S(12)} = 2${S(3)} and ${S(27)} = 3${S(3)}.`, `2${S(3)} + 3${S(3)} = <b>5${S(3)}</b>.`] },
+      null,
+      () => T.simp.like()),
+    L5('One root for × and ÷', `${S(8)} × ${S(18)} = ${S(144)}`, 'Roots multiplied or divided by each other.',
+      ['Multiplying: put everything under one root and multiply.', 'Dividing: put everything under one root and divide.', 'Then take the root, or pull out a square.'],
+      { prompt: 'Calculate', q: `${S(8)} × ${S(18)}`, steps: [`${S(8)} × ${S(18)} = ${S('8 × 18')} = ${S(144)}.`, `${S(144)} = <b>12</b>.`] },
+      null,
+      i => T.simp.muldiv(i % 2 ? { t: 'div' } : {})),
+    L5('Squares with roots', 'Square each part, keep the middle term', 'Squaring a root, or a bracket that has a root in it.',
+      [`(a${S('b')})² = a² × b.`, `(x + y)² = x² + 2xy + y². With a root, the middle term keeps it.`, `(x + y)(x ${M} y) = x² ${M} y². The roots disappear.`],
+      { prompt: 'Calculate', q: P(`(3${S(2)})`, 2), steps: [`(3${S(2)})² = 3² × (${S(2)})² = 9 × 2.`, '9 × 2 = <b>18</b>.'] },
+      null,
+      i => T.simp.sq({ t: by(i, ['sq', 'sq', 'exp', 'conj', 'exp', 'conj']) })),
+    L5('Root out of the bottom', `${F(6, S(3))} = 2${S(3)}`, 'A fraction with a root on the bottom.',
+      ['Multiply the top and the bottom by that root.', `On the bottom, ${S(3)} × ${S(3)} = 3.`, 'Simplify what is left.'],
+      { prompt: 'Simplify', q: F(6, S(3)), steps: [`Multiply top and bottom by ${S(3)}: ${F(`6${S(3)}`, 3)}.`, `6 ÷ 3 = 2, so the answer is <b>2${S(3)}</b>.`] },
+      'Multiplying the top and bottom by the same thing is multiplying by 1, so the value does not change, only how it looks.',
+      () => T.simp.rat()),
+  ];
+
+  LESSONS.est = [
+    L5('Between two squares', 'Which whole numbers is it between?', 'A root that is not a whole number.',
+      ['Find the square just below and the square just above.', 'The root is between their roots.', 'Nearest whole number: see which of the two squares the number is closer to.', 'Cube roots work the same way with 8, 27, 64, 125, 216.'],
+      { prompt: 'Nearest whole number', q: S(60), steps: ['7² = 49 and 8² = 64.', '60 is 11 above 49 and 4 below 64.', 'It is closer to 64, so the nearest whole number is <b>8</b>.'] },
+      null,
+      i => by(i, [() => T.est.between(), () => T.est.between({ big: true }), () => T.est.nearest(), () => T.est.nearest(), () => T.est.between({ cube: true }), () => T.est.nearest()])()),
+    L5('A closer estimate', 'Nearest square, then a small step', 'You need one decimal place, like 7.1 or 11.6.',
+      ['Start from the nearest square (49 for 50).', 'Find the difference (50 ' + M + ' 49 = 1).', 'Divide it by twice the root (1 ÷ 14).', 'Add it if the number is above the square, take it away if below.'],
+      { prompt: 'Closest value', q: S(50), steps: ['The nearest square is 7² = 49, and 50 is 1 more.', 'So the root is about 7 + 1 ÷ 14 ≈ 7 + 0.07 = 7.07.', 'The closest value is <b>7.1</b>.'] },
+      '(n + s)² = n² + 2ns + s². For a small step s, the s² part is tiny, so the number grows by about 2n × s. That is why you divide by 2n.',
+      () => T.est.close()),
+    L5('Root values to know', `${S(2)} ≈ 1.41, ${S(3)} ≈ 1.73, ${S(5)} ≈ 2.24`, `Anything with ${S(2)}, ${S(3)} or ${S(5)} in it.`,
+      [`Learn ${S(2)} ≈ 1.414, ${S(3)} ≈ 1.732, ${S(5)} ≈ 2.236.`, 'Multiply by the number in front.', `Other roots split into these: ${S(8)} = 2${S(2)}, ${S(12)} = 2${S(3)}.`],
+      { prompt: 'Closest value', q: `3${S(2)}`, steps: [`${S(2)} ≈ 1.414.`, '3 × 1.414 ≈ 4.24, so the closest value is <b>4.2</b>.'] },
+      null,
+      () => T.est.known()),
+    L5('Compare by squaring', 'Get rid of the roots', `Which is bigger, like 3${S(5)} or 4${S(3)}.`,
+      ['Square both sides.', `(a${S('b')})² = a² × b.`, 'The bigger square belongs to the bigger number (both are positive).'],
+      { prompt: 'Choose one', q: `3${S(5)} or 4${S(3)}`, steps: [`(3${S(5)})² = 9 × 5 = 45.`, `(4${S(3)})² = 16 × 3 = 48.`, `48 &gt; 45, so <b>4${S(3)}</b> is bigger.`] },
+      null,
+      i => T.est.cmp(i >= 3 ? { t: 'sum' } : {})),
+  ];
+
+  LESSONS.pow = [
+    L5('Zero and negative exponents', 'Power 0 is 1, a minus means flip', 'Exponents that are 0, 1 or negative.',
+      ['Any number (except 0) to the power 0 is 1.', `A minus in the exponent means 1 over the positive power: ${P(2, M + '3')} = ${F(1, P(2, 3))}.`, `A fraction to a minus power: flip it and drop the minus.`],
+      { prompt: 'Calculate', q: P(2, M + '3'), steps: [`${P(2, M + '3')} = ${F(1, P(2, 3))}.`, `2³ = 8, so the answer is <b>${F(1, 8)}</b>.`] },
+      `Going down one exponent divides by the base: 2³ = 8, 2² = 4, 2¹ = 2, 2⁰ = 1, ${P(2, M + '1')} = ${F(1, 2)}, ${P(2, M + '2')} = ${F(1, 4)}.`,
+      i => T.pow.zn({ t: by(i, ['pos', 'neg', 'neg', 'frac', 'neg', 'frac']) })),
+    L5('Same base', 'Add when you multiply, subtract when you divide', 'Several powers with the same base.',
+      ['Multiplying: add the exponents.', 'Dividing: subtract the exponents.', 'Work out the single power that is left.'],
+      { prompt: 'Calculate', q: `${P(3, 5)} · ${P(3, 2)} ÷ ${P(3, 4)}`, steps: ['All the bases are 3, so work with the exponents only.', `5 + 2 ${M} 4 = 3.`, '3³ = <b>27</b>.'] },
+      `${P(3, 5)} is five 3s multiplied, ${P(3, 2)} is two more. Together that is seven 3s. Dividing cancels some of them.`,
+      () => T.pow.same()),
+    L5('Power of a power', 'Multiply the exponents', 'A power inside brackets, raised to another power.',
+      [`(${P('a', 'm')})${'<sup>n</sup>'} = ${P('a', 'm × n')}.`, 'Then use the same-base rules for the rest.', 'Comparing powers? Write them with the same exponent and compare the bases.'],
+      { prompt: 'Calculate', q: `${P(`(${P(2, 3)})`, 2)} ÷ ${P(2, 4)}`, steps: [`(2³)² = ${P(2, 6)}, because 3 × 2 = 6.`, `${P(2, 6)} ÷ ${P(2, 4)} = 2², because 6 ${M} 4 = 2.`, '2² = <b>4</b>.'] },
+      null,
+      i => i === 5 ? T.pow.cmp() : T.pow.pp()),
+    L5('Change the base', 'Write 4, 8, 9, 27 as powers', 'Powers with different bases that are related: 2, 4, 8, 16, 32 or 3, 9, 27, 81.',
+      ['Rewrite each base as a power of the smallest one: 8 = 2³, 9 = 3².', 'Use the power-of-a-power rule.', 'Find x: once both sides have the same base, the exponents must be equal.'],
+      { prompt: 'Find x', q: `${P(4, 'x')} = 32`, steps: ['4 = 2² and 32 = 2⁵.', `(2²)${'<sup>x</sup>'} = 2⁵, so 2x = 5.`, `x = <b>${F(5, 2)}</b>.`] },
+      null,
+      i => T.pow.base({ t: by(i, ['4', '8', '9', 'x2', 'x1', 'x3']) })),
+    L5('Fraction exponents', 'The bottom is a root', 'Exponents like ½, ⅓ or ⅔.',
+      [`The bottom of the fraction is a root: ${P(9, F(1, 2))} = ${S(9)} = 3.`, 'The top is a power.', `Take the root first so the numbers stay small: ${P(8, F(2, 3))} = (${S(8, 3)})².`],
+      { prompt: 'Calculate', q: P(8, F(2, 3)), steps: [`The bottom 3 means a cube root: ${S(8, 3)} = 2.`, 'The top 2 means square it: 2² = <b>4</b>.'] },
+      `${P(9, F(1, 2))} × ${P(9, F(1, 2))} = ${P(9, 1)} = 9 by the same-base rule, so ${P(9, F(1, 2))} has to be the square root of 9.`,
+      i => i % 3 === 2 ? T.pow.zn({ t: 'frac' }) : T.pow.frac()),
+    L5('Minus signs and repeated powers', `${M}2² is not (${M}2)²`, 'A minus in front of a power, or the same power added several times.',
+      [`Without brackets the power touches only the number: ${M}2² = ${M}4.`, `With brackets the minus is raised too: (${M}2)² = 4, (${M}2)³ = ${M}8.`, 'The same power added k times is k times it: 2⁵ + 2⁵ = 2 · 2⁵ = 2⁶.'],
+      { prompt: 'Find x', q: `${P(3, 4)} + ${P(3, 4)} + ${P(3, 4)} = ${P(3, 'x')}`, steps: [`Three copies of ${P(3, 4)} make 3 · ${P(3, 4)}.`, `3 = ${P(3, 1)}, so 3 · ${P(3, 4)} = ${P(3, 5)}.`, 'x = <b>5</b>.'] },
+      null,
+      i => i % 2 ? T.pow.addeq() : T.pow.negb()),
+  ];
+
+  LESSONS.frac = [
+    L5('A common bottom', 'Add and subtract with the smallest common bottom', 'Adding or taking away fractions.',
+      ['Same bottom: just add or take away the tops.', 'Different bottoms: find the smallest number both go into.', 'Rewrite each fraction with that bottom, then work with the tops.', 'Simplify at the end.'],
+      { prompt: 'Calculate', q: `${F(5, 6)} ${M} ${F(3, 8)}`, steps: ['The smallest common bottom is 24.', `${F(5, 6)} = ${F(20, 24)} and ${F(3, 8)} = ${F(9, 24)}.`, `${F(`20 ${M} 9`, 24)} = <b>${F(11, 24)}</b>.`] },
+      null,
+      i => T.frac.add({ t: by(i, ['same', 'mult', 'mult', 'gen', 'gen', 'three']) })),
+    L5('Cancel before you multiply', 'Keep the numbers small', 'Multiplying fractions.',
+      ['Cancel any top with any bottom that share a factor, even across the two fractions.', 'Multiply the tops and multiply the bottoms.', 'If you cancelled everything, the answer is already simple.'],
+      { prompt: 'Calculate', q: `${F(14, 15)} × ${F(25, 21)}`, steps: ['14 on top and 21 on the bottom share 7: they become 2 and 3.', '25 on top and 15 on the bottom share 5: they become 5 and 3.', `Multiply: ${F('2 × 5', '3 × 3')} = <b>${F(10, 9)}</b>.`] },
+      'Every top gets multiplied by every bottom in the end anyway, so it does not matter which pairs you cancel. Cancelling first means you never multiply big numbers.',
+      () => T.frac.mul()),
+    L5('Divide by flipping', 'Turn ÷ into ×', 'Dividing by a fraction.',
+      ['Flip the fraction you divide by.', 'Change ÷ to ×.', 'Cancel, then multiply.'],
+      { prompt: 'Calculate', q: `${F(3, 4)} ÷ ${F(9, 10)}`, steps: [`Flip the second fraction and multiply: ${F(3, 4)} × ${F(10, 9)}.`, '3 and 9 share 3: they become 1 and 3. 10 and 4 share 2: they become 5 and 2.', `Multiply: ${F('1 × 5', '2 × 3')} = <b>${F(5, 6)}</b>.`] },
+      `Dividing by ${F(9, 10)} asks how many ${F(9, 10)}s fit. A smaller piece fits more times, and multiplying by the flip gives exactly that count.`,
+      () => T.frac.div()),
+    L5('Order of operations', '× and ÷ before + and ' + M, 'Several operations with fractions in one line.',
+      ['Do the × and ÷ first.', 'Then add or take away, with a common bottom.', 'Squared fractions: square the top and the bottom, then cancel.'],
+      { prompt: 'Calculate', q: `${F(1, 2)} + ${F(2, 3)} × ${F(3, 4)}`, steps: [`Multiply first: ${F(2, 3)} × ${F(3, 4)} = ${F(6, 12)} = ${F(1, 2)}.`, `${F(1, 2)} + ${F(1, 2)} = <b>1</b>.`] },
+      null,
+      i => i === 5 ? T.frac.pw() : T.frac.order()),
+    L5('Inside out', 'Nested fractions', 'A fraction inside a fraction.',
+      ['Start with the innermost part.', 'One over a fraction is its flip.', 'Work your way out one layer at a time.'],
+      { prompt: 'Calculate', q: F(1, `${F(1, 2)} + ${F(1, 3)}`), steps: [`The bottom: ${F(1, 2)} + ${F(1, 3)} = ${F('3 + 2', 6)} = ${F(5, 6)}.`, `1 divided by a fraction is its flip: <b>${F(6, 5)}</b>.`] },
+      null,
+      i => T.frac.nest(i % 2 ? { t: 'harm' } : {})),
+  ];
+
+  LESSONS.conv = [
+    L5('Make the bottom 100', 'Then read the percent or the decimal', 'Turning a fraction into a percent or a decimal.',
+      ['Simplify the fraction first if you can.', 'Multiply the top and the bottom to make the bottom 100 (or 1000).', 'Out of 100 is the percent. Then the decimal is that ÷ 100.'],
+      { prompt: 'As a percent', q: `${F(7, 20)} = ?%`, steps: [`Make the bottom 100: multiply top and bottom by 5, so ${F(7, 20)} = ${F(35, 100)}.`, `${F(35, 100)} = <b>35%</b>.`] },
+      null,
+      i => T.conv.hund({ as: i % 2 ? 'dec' : 'pct', L: i < 3 ? 5 : 7, simp: i === 5 })),
+    L5('Families to learn', 'Eighths, sixteenths, fortieths', 'Bottoms of 8, 16, 20, 25 or 40.',
+      ['Learn one of each family: ' + F(1, 8) + ' = 12.5%, ' + F(1, 16) + ' = 6.25%, ' + F(1, 20) + ' = 5%, ' + F(1, 25) + ' = 4%, ' + F(1, 40) + ' = 2.5%.', 'Multiply by the top.', 'Eighths are worth knowing by heart: 12.5, 25, 37.5, 50, 62.5, 75, 87.5.'],
+      { prompt: 'As a percent', q: `${F(3, 8)} = ?%`, steps: [`${F(1, 8)} = 12.5%.`, '3 × 12.5% = <b>37.5%</b>.'] },
+      null,
+      () => T.conv.fam()),
+    L5('Back to a fraction', 'Over 10, 100 or 1000, then simplify', 'Turning a percent or a decimal into a fraction.',
+      ['A percent goes over 100.', 'A decimal goes over 10, 100 or 1000, one zero for each decimal place.', 'Simplify. If you recognise a family member, jump straight to it.'],
+      { prompt: 'As a fraction', q: '0.375', steps: [`0.375 = ${F(375, 1000)}.`, `Divide top and bottom by 125: <b>${F(3, 8)}</b>.`] },
+      null,
+      i => T.conv.back({ from: i % 2 ? 'dec' : 'pct', L: i < 3 ? 5 : 8 })),
+    L5('Repeating ones', 'Thirds, ninths, sevenths, elevenths', 'Bottoms of 3, 6, 7, 9, 11 or 12.',
+      [`${F(1, 3)} = 0.333…, ${F(1, 6)} = 0.1666…, ${F(1, 9)} = 0.111…, ${F(1, 11)} = 0.0909…, ${F(1, 7)} ≈ 0.143.`, 'Ninths repeat the top: ' + F(4, 9) + ' = 0.444….', `Elevenths are the top × 0.0909…: ${F(3, 11)} = 0.2727….`],
+      { prompt: 'Closest value', q: F(5, 9), steps: [`${F(1, 9)} = 0.111…, so ${F(5, 9)} = 0.555….`, 'To 3 decimal places: <b>0.556</b>.'] },
+      null,
+      () => T.conv.rep()),
+  ];
+
+  LESSONS.pct = [
+    L5('Percents that are fractions', '25% is a quarter', 'Percents like 20, 25, 50, 75, 12.5 or 33⅓.',
+      ['Swap the percent for its fraction: 50% = ½, 25% = ¼, 20% = ⅕, 12.5% = ⅛, 33⅓% = ⅓.', 'Divide by the bottom.', 'Multiply by the top.'],
+      { prompt: 'Calculate', q: '75% of 64', steps: [`75% = ${F(3, 4)}.`, '64 ÷ 4 = 16, then × 3 = <b>48</b>.'] },
+      null,
+      i => T.pct.frac({ hard: i >= 3 })),
+    L5('Build from 10%', '10%, 5% and 1% are easy', 'Any other percent.',
+      ['10% is ÷ 10. 5% is half of that. 1% is ÷ 100.', 'Build the percent from those pieces: 35% = 3 × 10% + 5%.', 'Near 100%? Take a little away: 85% = 100% ' + M + ' 15%.'],
+      { prompt: 'Calculate', q: '35% of 260', steps: ['10% of 260 is 26.', '35% = 3 × 10% + 5%.', '78 + 13 = <b>91</b>.'] },
+      null,
+      () => T.pct.ten()),
+    L5('Swap them', 'x% of y = y% of x', 'An awkward percent of a friendly number, like 8% of 25.',
+      ['Swap the two numbers: 8% of 25 is the same as 25% of 8.', 'Pick whichever way round is easier.', 'Percents of percents: go one step at a time from the right.'],
+      { prompt: 'Calculate', q: '8% of 25', steps: ['8% of 25 = 25% of 8.', '25% is a quarter: 8 ÷ 4 = <b>2</b>.'] },
+      'Both are 8 × 25 ÷ 100. Multiplying works in either order.',
+      i => i >= 4 ? T.pct.ofof() : T.pct.swap()),
+    L5('What percent is it?', 'Part over whole', 'Questions like "18 is what percent of 24?"',
+      ['Write it as a fraction: the part over the whole.', 'Simplify.', 'Turn it into a percent (make the bottom 100, or use a fraction you know).'],
+      { prompt: 'Calculate', q: '18 is ?% of 24', steps: [`Write it as a fraction: ${F(18, 24)}.`, `Simplify: ${F(3, 4)}.`, `${F(3, 4)} = <b>75%</b>.`] },
+      null,
+      () => T.pct.what()),
+    L5('Change as a multiplier', 'Up 20% is × 1.2', 'Percent change, a price after a change, or the price before it.',
+      ['Percent change = change ÷ the starting value. Always divide by where you started.', 'Up 20% is × 1.2. Down 20% is × 0.8.', 'Going back to the start: divide by the multiplier.'],
+      { prompt: 'Percent change', q: '80 → 92', steps: ['The change is 92 ' + M + ' 80 = 12.', `Divide by the start: ${F(12, 80)} = ${F(3, 20)}.`, `${F(3, 20)} = ${F(15, 100)} = <b>15%</b>.`] },
+      'Price before + 20% of it = 100% + 20% = 120% of it. That is why going back means dividing by 1.2, not taking away 20%.',
+      i => T.pct.change({ t: by(i, ['chg', 'chg', 'up', 'up', 'back', 'back']) })),
+    L5('Back-to-back changes', 'They don\'t just add', 'Two percent changes one after the other.',
+      ['Write both changes as signed numbers: up 20 is +20, down 10 is ' + M + '10.', 'Add them.', 'Add their product ÷ 100.'],
+      { prompt: 'Net change, in %', q: 'up 20%, then down 10%', steps: [`As signed numbers: +20 and ${M}10. Added: 10.`, `Their product ÷ 100: 20 × (${M}10) ÷ 100 = ${M}2.`, `10 ${M} 2 = 8, so the net change is <b>8%</b>.`] },
+      `× 1.2 then × 0.9 is × 1.08. The second change is taken from a bigger amount than the first, which is where the extra product comes from.`,
+      i => i >= 4 ? T.pct.more() : T.pct.chain()),
+  ];
+
+  LESSONS.divis = [
+    L5('Divisibility rules', 'Test without dividing', 'Checking whether a number divides by 2, 3, 4, 5, 6, 8, 9 or 11.',
+      ['2, 5, 10: the last digit. 4: the last two digits. 8: the last three.', '3 and 9: the digit sum.', '6: it has to pass both 2 and 3.', '11: from the right, add and subtract the digits in turn.'],
+      { prompt: 'Divisible by 3?', q: '7128', steps: ['Digit sum: 7 + 1 + 2 + 8 = 18.', '18 is divisible by 3, so <b>Yes</b>.'] },
+      '10 is 9 + 1, 100 is 99 + 1, and so on. So a number is its digit sum plus a lot of 9s, and the 9s never change whether it divides by 3 or 9.',
+      i => T.divis.rule({ hard: i >= 3 })),
+    L5('Is it prime?', 'Only test up to the square root', 'Deciding whether a number is prime.',
+      ['Find the square root, roughly.', 'Try only the primes up to it: 2, 3, 5, 7, 11, 13, 17, 19.', 'If none divides it, it is prime. 1 is not prime, and 2 is the only even prime.'],
+      { prompt: 'Prime?', q: '91', steps: ['9² = 81 ≤ 91 &lt; 100, so test the primes up to 9: 2, 3, 5, 7.', '91 = 7 × 13, so <b>No</b>, it is not prime.'] },
+      'If a number splits into two factors, one of them is at most its square root. So if nothing up to the root divides it, nothing does.',
+      i => T.divis.prime({ big: i >= 3 })),
+    L5('Break into primes', 'The key to divisors, factors and squares', 'Largest prime factor, number of divisors, or making a perfect square.',
+      ['Divide out small primes (2, 3, 5, 7) until what is left is prime.', 'Number of divisors: add 1 to each exponent and multiply.', 'Perfect square: every prime needs an even exponent.'],
+      { prompt: 'How many divisors?', q: '360', steps: ['360 = 2³ × 3² × 5.', 'Exponents 3, 2, 1. Add 1 to each: 4, 3, 2.', '4 × 3 × 2 = <b>24</b>.'] },
+      'Each divisor takes 2 to a power from 0 to 3 (4 choices), 3 from 0 to 2 (3 choices) and 5 from 0 to 1 (2 choices). The choices multiply.',
+      i => by(i, [() => T.divis.lpf(), () => T.divis.ndiv(), () => T.divis.lpf(), () => T.divis.sqk(), () => T.divis.ndiv(), () => T.divis.sqk()])()),
+    L5('GCD and LCM', 'Shared primes and all primes', 'The greatest common divisor or the least common multiple of two numbers.',
+      ['Break both numbers into primes.', 'GCD: only the primes they share, each with the smaller power.', 'LCM: every prime that appears, each with the bigger power.'],
+      { prompt: 'Greatest common divisor', q: '84 and 60', steps: ['84 = 2² × 3 × 7 and 60 = 2² × 3 × 5.', 'The shared part is 2² × 3 = 12, so the GCD is <b>12</b>.'] },
+      'Handy check: GCD × LCM = the two numbers multiplied. For 84 and 60 that is 12 × 420 = 5040.',
+      i => T.divis.gl(i % 2 ? { t: 'lcm' } : {})),
+    L5('Remainders', 'Without long division', 'The remainder when dividing by 3, 4, 5, 9, 10, 11 or 25.',
+      ['By 3 or 9: the remainder of the digit sum.', 'By 4 or 25: the remainder of the last two digits.', 'By 5 or 10: the remainder of the last digit.', 'By 11: the add-and-subtract sum, moved into 0 to 10.'],
+      { prompt: 'Remainder when divided by 9', q: '4517', steps: ['Digit sum: 4 + 5 + 1 + 7 = 17.', '17 ÷ 9 leaves 8, so the remainder is <b>8</b>.'] },
+      null,
+      i => T.divis.rem({ d: by(i, [9, 3, 4, 25, 11, 5]) })),
+    L5('Count the multiples', 'Divide and round down', 'How many numbers in a range divide by a or b.',
+      ['Multiples of a up to N: N ÷ a, rounded down.', 'Do the same for b.', 'Take away the ones counted twice: the multiples of the LCM.'],
+      { prompt: 'How many whole numbers?', q: 'From 1 to 100, divisible by 4 or by 6', steps: ['Multiples of 4: 100 ÷ 4 → 25.', 'Multiples of 6: 100 ÷ 6 → 16.', 'Counted twice (multiples of 12): 100 ÷ 12 → 8.', '25 + 16 ' + M + ' 8 = <b>33</b>.'] },
+      null,
+      () => T.divis.count()),
+  ];
+
+  LESSONS.comp = [
+    L5('Decimals place by place', 'Fill with zeros', 'Comparing decimals with different lengths.',
+      ['Give them all the same number of decimal places by adding zeros.', 'Now compare them like whole numbers.', 'More digits does not mean bigger: 0.7 beats 0.68.'],
+      { prompt: 'Which is largest?', q: '0.7, 0.68, 0.705, 0.69', steps: ['With 3 decimal places each: 0.700, 0.680, 0.705, 0.690.', 'Compare 700, 680, 705, 690: the largest is 705, so <b>0.705</b>.'] },
+      null,
+      () => T.comp.dec()),
+    L5('Fractions', 'Compare with ½, then cross-multiply', 'Comparing fractions.',
+      ['Sort them into more than ½ and less than ½.', `For two that are close, cross-multiply: ${F('a', 'b')} beats ${F('c', 'd')} when a × d is bigger than c × b.`, 'Same top? The smaller bottom wins. Same bottom? The bigger top wins.'],
+      { prompt: 'Which is larger?', q: `${F(5, 8)} or ${F(7, 11)}`, steps: ['Cross-multiply: 5 × 11 = 55 and 7 × 8 = 56.', `56 &gt; 55, so <b>${F(7, 11)}</b> is larger.`] },
+      `Cross-multiplying is giving both fractions the bottom 8 × 11 = 88 without writing it: ${F(55, 88)} and ${F(56, 88)}.`,
+      i => T.comp.frac({ close: i >= 3 })),
+    L5('One form for all', 'Turn everything into decimals', 'A mix of fractions, decimals and percents.',
+      ['Turn every option into a decimal.', 'Use the fractions you know: ' + F(5, 6) + ' ≈ 0.833, ' + F(7, 9) + ' = 0.777….', 'Compare the decimals.'],
+      { prompt: 'Which is largest?', q: `${F(7, 9)}, 0.76, 79%, ${F(3, 4)}`, steps: [`As decimals: ${F(7, 9)} = 0.777…, 0.76, 79% = 0.79, ${F(3, 4)} = 0.75.`, 'The largest is <b>79%</b>.'] },
+      null,
+      () => T.comp.mixed()),
+    L5('Roots by squaring', 'Square everything', 'Comparing roots with decimals or fractions.',
+      ['Square every option.', 'The order of the squares is the order of the numbers (for positive numbers).', 'Pick the one with the biggest (or smallest) square.'],
+      { prompt: 'Which is larger?', q: `${S(30)} or 5.4`, steps: [`(${S(30)})² = 30 and 5.4² = 29.16.`, `30 &gt; 29.16, so <b>${S(30)}</b> is larger.`] },
+      null,
+      () => T.comp.root()),
+    L5('Plug in a number', 'Let x be something real', 'Comparing x, x², √x, 1/x for a given x.',
+      ['Put the number in and work each one out.', 'For x between 0 and 1: x² &lt; x &lt; √x &lt; 1/x.', 'For negative x: even powers are positive, odd powers and 1/x stay negative.'],
+      { prompt: 'If x = 0.25, which is largest?', q: `x, x², ${S('x')}, ${F(1, 'x')}`, steps: [`With x = 0.25: x = 0.25, x² = 0.0625, ${S('x')} = 0.5, ${F(1, 'x')} = 4.`, `The largest is 4, so <b>${F(1, 'x')}</b>.`] },
+      null,
+      i => T.comp.plug({ unit: i % 2 === 1 })),
+    L5('Same exponent', 'Compare the bases', 'Comparing big powers like ' + P(2, 30) + ' and ' + P(3, 20) + '.',
+      ['Find a number that goes into all the exponents (here 10).', 'Rewrite each one as something to that power: ' + P(2, 30) + ' = (2³)' + '<sup>10</sup>' + ' = ' + P(8, 10) + '.', 'Compare the insides.'],
+      { prompt: 'Which is larger?', q: `${P(2, 30)} or ${P(3, 20)}`, steps: [`${P(2, 30)} = (2³)${'<sup>10</sup>'} = ${P(8, 10)}.`, `${P(3, 20)} = (3²)${'<sup>10</sup>'} = ${P(9, 10)}.`, `9 &gt; 8, so <b>${P(3, 20)}</b> is larger.`] },
+      null,
+      () => T.comp.samexp()),
+  ];
+
+  LESSONS.ops = [
+    L5('Order of operations', 'Brackets, powers, ×÷, then +' + M, 'Any expression with several operations.',
+      ['Brackets first, from the inside out.', 'Then powers.', 'Then × and ÷, from left to right.', 'Then + and ' + M + ', from left to right.'],
+      { prompt: 'Calculate', q: `40 ${M} 3 × ${P(`(7 ${M} 2)`, 2)}`, steps: [`Brackets: 7 ${M} 2 = 5.`, 'Power: 5² = 25.', 'Multiply: 3 × 25 = 75.', `40 ${M} 75 = <b>${M}35</b>.`] },
+      null,
+      i => T.ops.order({ t: by(i, ['a', 'b', 'c', 'd', 'b', 'd']) })),
+    L5('Minus signs and powers', `${M}3² is ${M}9`, 'A minus in front of a power, or a minus times a minus.',
+      [`${M}a² means ${M}(a²): the power goes first.`, `(${M}a)² is positive, (${M}a)³ is negative: even powers lose the minus, odd powers keep it.`, `Minus times minus is plus, and ${M}(${M}5) = +5.`],
+      { prompt: 'Calculate', q: `${M}${P(2, 4)} + ${P(`(${M}2)`, 3)}`, steps: [`${M}2⁴ = ${M}(2⁴) = ${M}16.`, `(${M}2)³ = ${M}8, because an odd power keeps the minus.`, `${M}16 + (${M}8) = <b>${M}24</b>.`] },
+      null,
+      i => T.ops.minus({ t: by(i, ['pow', 'pow', 'sum', 'mm', 'sum', 'mm']) })),
+    L5('Absolute value and brackets', 'Inside first', 'Expressions with | | or with brackets inside brackets.',
+      ['Work out what is inside each | | first.', 'Then drop its minus sign: | | is the distance from 0, never negative.', 'Nested brackets: start with the innermost.'],
+      { prompt: 'Calculate', q: `|3 ${M} 10| ${M} |${M}4|`, steps: [`First: 3 ${M} 10 = ${M}7, and |${M}7| = 7.`, `Second: |${M}4| = 4.`, `7 ${M} 4 = <b>3</b>.`] },
+      null,
+      i => by(i, [() => T.ops.abs(), () => T.ops.abs(), () => T.ops.brack(), () => T.ops.abs(), () => T.ops.brack(), () => T.ops.brack()])()),
+    L5('Spot the formula', 'a² ' + M + ' b² = (a ' + M + ' b)(a + b)', 'Big squares taken away from each other, or the pattern a² ± 2ab + b².',
+      [`a² ${M} b² = (a ${M} b)(a + b). Don't square anything.`, 'a² + 2ab + b² = (a + b)².', `a² ${M} 2ab + b² = (a ${M} b)².`],
+      { prompt: 'Calculate', q: `${P(57, 2)} ${M} ${P(43, 2)}`, steps: [`a² ${M} b² = (a ${M} b)(a + b).`, `57 ${M} 43 = 14 and 57 + 43 = 100.`, '14 × 100 = <b>1400</b>.'] },
+      `These are the short multiplication formulas from the exam's formula page. Spotting them turns a long calculation into one multiplication.`,
+      i => T.ops.formula({ t: by(i, ['dsq', 'dsq', 'sq', 'xy', 'dsq', 'sq']) })),
+  ];
 
   const SK = [
     { id: 'add', name: 'Add & subtract', he: 'חיבור וחיסור', base: 5 },
@@ -1022,22 +2244,45 @@ let lastStart = null;
 let skMode = 'practice';
 // ---------- learn ----------
 let curCourse = 'avg', curL = null;
-const INTRO = { avg: 'Five techniques that turn long additions into small ones. Go in order. Each lesson is a few steps, one worked example and 6 questions with a hint before you answer.' };
+const INTRO = {
+  add: 'Add and subtract by place value, round and fix, count up, and handle decimals and minus signs.',
+  mul: 'Seven multiplication shortcuts, from splitting a number to tricks like 47 × 53 and 96 × 93.',
+  div: 'Split the number, divide in steps, use friendly divisors, move the point and cancel before you divide.',
+  sq: 'Squares without long multiplication: build from one you know, numbers ending in 5, near 50 and 100, and the small powers worth knowing.',
+  root: 'Find square roots from the size and the last digit, handle zeros and decimals, and spot hidden squares and triples.',
+  simp: 'Pull squares out of roots, add like roots, square brackets with roots and clear a root from the bottom.',
+  est: 'Pin a root between two whole numbers, sharpen it to one decimal place, and compare roots by squaring.',
+  pow: 'The exponent rules from the exam formula page: zero and negative powers, same base, power of a power, changing the base and fraction exponents.',
+  frac: 'Add with the smallest common bottom, cancel before you multiply, divide by flipping and untangle nested fractions.',
+  conv: 'Move between fractions, decimals and percents, and learn the families that come up again and again.',
+  pct: 'Percents as fractions, building from 10%, swapping, percent change and back-to-back changes.',
+  divis: 'Divisibility rules, primes, prime factors, GCD and LCM, remainders and counting multiples.',
+  avg: 'Five techniques that turn long additions into small ones.',
+  comp: 'Pick the largest or smallest fast: decimals, fractions, mixed forms, roots, plugging in a number and big powers.',
+  ops: 'Order of operations, minus signs and powers, absolute values and the short multiplication formulas.',
+};
+const INTRO_TAIL = ' Go in order. Each lesson is a few steps, one worked example and 6 questions with a hint you can open before answering.';
+const SYM = { add: '±', mul: '×', div: '÷', sq: 'x²', root: '√', simp: 'a√b', est: '≈', pow: 'aⁿ', frac: '½', conv: '⇄', pct: '%', divis: 'n|', avg: 'Σ', comp: '&lt;', ops: '( )' };
+const GROUPS = [['Arithmetic', ['add', 'mul', 'div']], ['Squares, roots and powers', ['sq', 'root', 'simp', 'est', 'pow']], ['Fractions and percents', ['frac', 'conv', 'pct']], ['Number sense', ['divis', 'avg', 'comp', 'ops']]];
 const PASS = 4;
 const passed = (id, i) => { const m = (st.learn[id] || {})[i]; return !!m && m.best >= PASS; };
 const doneN = id => LESSONS[id].filter((_, i) => passed(id, i)).length;
 const renderLearn = () => {
-  const ids = Object.keys(LESSONS);
-  $('learnBody').innerHTML = `<h1>Learn the tricks</h1><p class="muted">One technique at a time: the steps, a worked example, then practice with a hint you can open before answering.</p>` +
-    ids.map(id => { const s = SK.find(x => x.id === id), L = LESSONS[id], d = doneN(id); return `<button class="course" data-course="${id}"><div class="deco">Σ</div><div class="ct"><b>${s.name}</b><span class="he" lang="he" dir="rtl">${s.he}</span></div><div class="cs">${L.length} lessons · ${d} done</div><div class="bar"><i style="width:${d / L.length * 100}%"></i></div><div class="cgo">${!d ? 'Start' : d >= L.length ? 'Review' : 'Continue'}</div></button>`; }).join('') +
-    `<h2>Tips for the other skills</h2><p class="small" style="margin:-4px 0 10px">In any drill you can also tap Show trick before you answer.</p>` +
-    SK.filter(s => !LESSONS[s.id]).map(s => `<button class="sk" data-tip="${s.id}"><div><span class="nm">${s.name}</span><span class="he" lang="he" dir="rtl">${s.he}</span></div><div class="lv small">Tips</div></button>`).join('');
+  const ids = SK.map(s => s.id).filter(id => LESSONS[id]);
+  const touched = ids.filter(id => st.learn[id] && Object.keys(st.learn[id]).length && doneN(id) < LESSONS[id].length);
+  const hero = touched.sort((a, b) => doneN(b) / LESSONS[b].length - doneN(a) / LESSONS[a].length)[0] || ids.find(id => doneN(id) < LESSONS[id].length) || ids[0];
+  const hs = SK.find(x => x.id === hero), HL = LESSONS[hero], hd = doneN(hero);
+  const total = ids.reduce((a, id) => a + LESSONS[id].length, 0), done = ids.reduce((a, id) => a + doneN(id), 0);
+  const row = id => { const s = SK.find(x => x.id === id), L = LESSONS[id], d = doneN(id), all = d >= L.length; return `<button class="crow${all ? ' done' : ''}" data-course="${id}"><span class="sym"${SYM[id].length > 2 ? ' style="font-size:15px"' : ''}>${all ? '✓' : SYM[id]}</span><span><b>${s.name}</b><span class="he" lang="he" dir="rtl">${s.he}</span><span class="cb"><i style="width:${d / L.length * 100}%"></i></span></span><span class="cn">${d}/${L.length}</span></button>`; };
+  $('learnBody').innerHTML = `<h1>Learn the tricks</h1><p class="muted">One technique at a time: the steps, a worked example, then practice with a hint you can open before answering. ${done ? `${done} of ${total} lessons done.` : `${total} lessons across ${ids.length} skills.`}</p>` +
+    `<button class="course" data-course="${hero}"><div class="deco">${SYM[hero]}</div><div class="ck">${hd ? 'Continue' : touched.length || done ? 'Next up' : 'Start here'}</div><div class="ct"><b>${hs.name}</b><span class="he" lang="he" dir="rtl">${hs.he}</span></div><div class="cs">${HL.length} lessons · ${hd} done</div><div class="bar"><i style="width:${hd / HL.length * 100}%"></i></div><div class="cgo">${!hd ? 'Start' : 'Continue'}</div></button>` +
+    GROUPS.map(([g, gi]) => `<h2>${g}</h2>` + gi.filter(id => LESSONS[id]).map(row).join('')).join('');
 };
 const renderCourse = id => {
   curCourse = id; const s = SK.find(x => x.id === id), L = LESSONS[id], m = st.learn[id] || {};
   const nx = L.findIndex((_, i) => !passed(id, i));
   $('courseTitle').textContent = s.name;
-  $('courseBody').innerHTML = `<p class="muted" style="margin:4px 0 14px">${INTRO[id] || ''}</p>` + L.map((l, i) => `<button class="lesson${passed(id, i) ? ' done' : i === nx ? ' next' : ''}" data-lesson="${i}"><span class="ln">${passed(id, i) ? '✓' : i + 1}</span><span><b>${l.title}</b><span class="ls">${l.sub}</span></span><span class="lb">${m[i] ? 'best ' + m[i].best + '/' + LESSON_N : ''}</span></button>`).join('') +
+  $('courseBody').innerHTML = `<p class="muted" style="margin:4px 0 14px">${(INTRO[id] || '') + INTRO_TAIL}</p>` + L.map((l, i) => `<button class="lesson${passed(id, i) ? ' done' : i === nx ? ' next' : ''}" data-lesson="${i}"><span class="ln">${passed(id, i) ? '✓' : i + 1}</span><span><b>${l.title}</b><span class="ls">${l.sub}</span></span><span class="lb">${m[i] ? 'best ' + m[i].best + '/' + LESSON_N : ''}</span></button>`).join('') +
     `<button class="nextbtn" data-practice="${id}" style="margin-top:12px">Practise ${s.name.toLowerCase()}</button><p class="small" style="margin-top:8px">Mixed questions at your level, with the trick a tap away.</p>`;
 };
 const wkSteps = ex => [...String(ex).matchAll(/<li>([\s\S]*?)<\/li>/g)].map(x => x[1]);
@@ -1061,7 +2306,7 @@ const renderSkills = () => {
   $('skHelp').textContent = skMode === 'toggle' ? 'Switch off anything you want to leave out of mixed sessions and sprints.' : 'Tap a skill to start. The switch sets whether it shows up in mixed sessions.';
   $('skList').innerHTML = (skMode === 'sprint' ? `<button class="sk" data-sk="mix"><div><span class="nm">All switched-on skills</span></div><div class="lv">${st.best['sprint60mix'] || 0}<span class="small"> best</span></div></button>` : '') + SK.map(s => `<div class="skrow">${skRow(s, { off: st.off.includes(s.id) })}<div class="side"><button class="tog${st.off.includes(s.id) ? '' : ' on'}" data-tog="${s.id}" aria-label="Include ${s.name} in mixed sessions"></button><button class="ib" style="width:40px;height:36px;font-size:15px;font-weight:800" data-tip="${s.id}" aria-label="Tips for ${s.name}">?</button></div></div>`).join('');
 };
-const openTip = id => { const s = SK.find(x => x.id === id); $('sheetIn').innerHTML = `<h2 style="margin-top:0">${s.name} <span class="he small" lang="he" dir="rtl">${s.he}</span></h2><div class="tip"><b>Tricks</b><ul>${TIPS[id].map(t => `<li>${t}</li>`).join('')}</ul></div><p class="small" style="margin-bottom:12px">Your level: ${lvl(id)} of ${s.max}. Questions get harder as you get faster and more accurate.</p><div style="display:flex;gap:8px"><button class="btn2" data-close style="flex:1">Close</button><button class="nextbtn" style="flex:1;margin:0" data-practice="${id}">Practise</button></div>`; $('sheet').classList.add('on'); };
+const openTip = id => { const s = SK.find(x => x.id === id); $('sheetIn').innerHTML = `<h2 style="margin-top:0">${s.name} <span class="he small" lang="he" dir="rtl">${s.he}</span></h2><div class="tip"><b>Tricks</b><ul>${TIPS[id].map(t => `<li>${t}</li>`).join('')}</ul></div><p class="small" style="margin-bottom:12px">Your level: ${lvl(id)} of ${s.max}. Questions get harder as you get faster and more accurate.</p><div style="display:flex;gap:8px"><button class="btn2" data-course="${id}" style="flex:1">Lessons</button><button class="nextbtn" style="flex:1;margin:0" data-practice="${id}">Practise</button></div>`; $('sheet').classList.add('on'); };
 const renderStats = () => {
   const ds = []; const d = new Date(); d.setDate(d.getDate() - 6);
   for (let i = 0; i < 7; i++) { const k = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); ds.push({ lbl: d.toLocaleDateString('en', { weekday: 'narrow' }), n: (st.days[k] || {}).n || 0 }); d.setDate(d.getDate() + 1); }
@@ -1080,7 +2325,7 @@ document.addEventListener('click', e => {
   if (t.id === 'b-next') return next();
   if (t.dataset.tog) { const id = t.dataset.tog; st.off = st.off.includes(id) ? st.off.filter(x => x !== id) : st.off.concat(id); if (st.off.length >= SK.length) st.off = st.off.filter(x => x !== id); save(); renderSkills(); return; }
   if (t.dataset.tip) return openTip(t.dataset.tip);
-  if (t.dataset.course) { renderCourse(t.dataset.course); return show('course'); }
+  if (t.dataset.course) { $('sheet').classList.remove('on'); renderCourse(t.dataset.course); return show('course'); }
   if (t.dataset.lesson != null) return openLesson(curCourse, +t.dataset.lesson);
   if (t.dataset.close != null) return $('sheet').classList.remove('on');
   if (t.dataset.practice) { $('sheet').classList.remove('on'); return start('practice', { only: t.dataset.practice }); }
