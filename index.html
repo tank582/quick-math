@@ -132,6 +132,47 @@ sup .fr{font-size:.9em}
 .tip b{display:block;margin-bottom:4px}
 .tip ul{margin:4px 0 0;padding-left:20px;color:var(--ink2)}
 .tip li{margin:3px 0}
+.mode.learn{grid-column:1/-1;flex-direction:row;align-items:center;gap:14px;min-height:78px;background:var(--s2);box-shadow:inset 0 0 0 1.5px rgba(255,122,89,.55)}
+.mode.learn .ic{flex:none;width:46px;height:46px;border-radius:14px;background:var(--acc);color:#1b0f0b;display:grid;place-items:center}
+.mode.learn .ic svg{width:26px;height:26px}
+.mode.learn .tx{display:flex;flex-direction:column;gap:2px}
+.course{display:block;width:100%;text-align:left;background:var(--acc);color:#1b0f0b;border-radius:22px;padding:20px;margin:14px 0 6px;position:relative;overflow:hidden}
+.course .deco{position:absolute;right:6px;top:-14px;font-size:120px;font-weight:800;opacity:.13;line-height:1;pointer-events:none}
+.course .ct b{font-size:28px;font-weight:800;letter-spacing:-.02em}
+.course .ct .he{font-size:15px;opacity:.7;margin-inline-start:8px}
+.course .cs{font-weight:700;opacity:.8;margin-top:2px}
+.course .bar{height:8px;border-radius:8px;background:rgba(27,15,11,.15);margin-top:14px;overflow:hidden}
+.course .bar i{display:block;height:100%;background:#1b0f0b;border-radius:8px}
+.course .cgo{margin-top:14px;height:48px;border-radius:14px;background:#1b0f0b;color:#fff;font-weight:800;display:grid;place-items:center}
+.lesson{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;text-align:left;background:var(--s1);border-radius:16px;padding:14px;margin-bottom:8px}
+.lesson .ln{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:var(--s3)}
+.lesson.done .ln{background:var(--ok);color:#0d1f1a}
+.lesson.next .ln{background:var(--acc);color:#1b0f0b}
+.lesson b{display:block;font-size:16px}.lesson .ls{font-size:13px;color:var(--ink2);display:block}
+.lesson .lb{font-weight:800;color:var(--ink2);font-size:14px}
+ol.steps{list-style:none;counter-reset:s;padding:0;margin:0}
+ol.steps li{counter-increment:s;position:relative;padding:11px 14px 11px 50px;background:var(--s1);border-radius:14px;margin-bottom:8px;line-height:1.45}
+ol.steps li::before{content:counter(s);position:absolute;left:12px;top:9px;width:27px;height:27px;border-radius:50%;background:var(--acc);color:#1b0f0b;font-weight:800;font-size:14px;display:grid;place-items:center}
+.excard{background:var(--s1);border-radius:18px;padding:16px;box-shadow:inset 0 0 0 1.5px var(--line)}
+.excard .exp{color:var(--ink2);font-weight:600;font-size:14px}
+.excard .exq{font-size:24px;font-weight:800;margin:4px 0 8px;line-height:1.3}
+ol.exs{margin:0 0 12px;padding-left:22px}
+ol.exs li{display:none;margin:7px 0;line-height:1.45}
+ol.exs li.on{display:list-item;animation:fin .3s}
+@keyframes fin{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+ol.exs li b,ol.wk li b{color:var(--acc2)}
+.excard .btn2{width:100%}
+details.why{background:var(--s1);border-radius:16px;padding:13px 16px;margin:12px 0}
+details.why summary{font-weight:700;cursor:pointer}
+details.why p{color:var(--ink2);margin:8px 0 0}
+.lfoot{padding-top:8px}
+.trick{margin-top:12px;height:40px;padding:0 16px 0 12px;border-radius:999px;background:var(--s1);color:var(--acc2);font-weight:700;display:inline-flex;align-items:center;gap:6px;font-size:15px}
+.trick svg{width:18px;height:18px}
+.fb .card.hint .h{color:var(--acc2)}
+.fb .card.good .h{color:var(--ok)}
+ol.wk{margin:4px 0 0;padding-left:20px}ol.wk li{margin:3px 0}
+.stage{overflow-y:auto;justify-content:flex-start}.stage>:first-child{margin-top:auto}.stage>:last-child{margin-bottom:auto}
+#tLvW{display:contents}
 .paper{background:#fbfaf8;color:#16191d;border-radius:16px;padding:20px 18px;font-size:14px;line-height:1.45;margin-top:8px}
 .paper h1{font-size:22px;margin:0 0 2px;letter-spacing:-.01em}.paper h3{font-size:15px;margin:18px 0 6px}
 .paper .sub{color:#5b636d;font-size:13px}
@@ -179,6 +220,7 @@ textarea{width:100%;margin-top:8px;font:16px/1.4 Manrope,system-ui,sans-serif;ba
       <div class="stat"><b id="h-acc">–</b><span>accuracy</span></div>
     </div>
     <div class="modes">
+      <button class="mode learn" id="b-learn"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.7.5 1.1 1.3 1.1 2.2h5c0-.9.4-1.7 1.1-2.2A6 6 0 0 0 12 3z"/></svg></span><span class="tx"><b>Learn the tricks</b><span>Short lessons, worked examples and guided practice</span></span></button>
       <button class="mode" id="b-sprint"><b>Sprint</b><span>As many as you can in 60 seconds</span></button>
       <button class="mode" id="b-practice"><b>Practice a skill</b><span>One topic, no clock, tips on mistakes</span></button>
       <button class="mode" id="b-sprint2"><b>Long sprint</b><span>2 minutes, mixed skills</span></button>
@@ -200,15 +242,32 @@ textarea{width:100%;margin-top:8px;font:16px/1.4 Manrope,system-ui,sans-serif;ba
     <div class="clock" id="clock">10:00</div>
     <div class="score" id="score">0 / 0</div>
   </div>
-  <div class="tag"><span id="tSkill"></span><span>·</span><span>Level <b id="tLevel">1</b></span></div>
+  <div class="tag"><span id="tSkill"></span><span id="tLvW"><span>·</span><span>Level <b id="tLevel">1</b></span></span></div>
   <div class="tbar"><i id="tbar"></i></div>
   <div class="stage">
     <div class="prompt" id="prompt"></div>
     <div class="q" id="q"></div>
     <div class="ansbox" id="ansbox"><span id="ans"></span><span class="cur"></span></div>
+    <button class="trick" id="b-trick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.7.5 1.1 1.3 1.1 2.2h5c0-.9.4-1.7 1.1-2.2A6 6 0 0 0 12 3z"/></svg>Show trick</button>
     <div class="fb" id="fb"></div>
   </div>
   <div id="inputArea"></div>
+</section>
+
+<section class="view" id="v-learn">
+  <div class="top"><button class="ib" data-back aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button><div class="sp"><b>Learn</b></div></div>
+  <div class="scrollv" id="learnBody"></div>
+</section>
+
+<section class="view" id="v-course">
+  <div class="top"><button class="ib" id="b-courseback" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button><div class="sp"><b id="courseTitle">Lessons</b></div></div>
+  <div class="scrollv" id="courseBody"></div>
+</section>
+
+<section class="view" id="v-lesson">
+  <div class="top"><button class="ib" id="b-lessonback" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button><div class="sp"><b id="lessonTitle">Lesson</b></div></div>
+  <div class="scrollv" id="lessonBody"></div>
+  <div class="lfoot"><button class="nextbtn" id="b-try" style="margin:0">Try it: 6 questions</button></div>
 </section>
 
 <section class="view" id="v-sum">
@@ -494,16 +553,100 @@ window.QM = (() => {
     [10, () => { const a = pick([2, 3, 4, 5, 6]), b = pick([3, 5, 7, 9].filter(x => x !== a)); const N0 = 10 * R(5, 30); const c = Math.floor(N0 / a) + Math.floor(N0 / b) - Math.floor(N0 / lcm(a, b)); return { prompt: `From 1 to ${N0}, how many are divisible by ${a} or ${b}?`, q: `${N0}÷${a} + ${N0}÷${b} ${MINUS} ${N0}÷${lcm(a, b)}`, ...N(c), ex: `Count each, then remove the double count (multiples of ${lcm(a, b)}). Round each division down.`, long: true }; }],
   ]);
 
+  // ---------- averages: technique-based problems with a hint and worked steps ----------
+  const sg = d => d > 0 ? '+' + num(d) : d < 0 ? num(d) : '0';
+  const ol = a => `<ol class="wk">${a.map(x => `<li>${x}</li>`).join('')}</ol>`;
+  const sum = a => a.reduce((x, y) => x + y, 0);
+  const A = {};
+  A.base = (o = {}) => {
+    const k = o.k || R(4, 5), big = !!o.big, spread = big ? 9 : 6;
+    const base = big ? R(12, 98) * 10 : R(3, 9) * 10;
+    let ds;
+    for (;;) { ds = Array.from({ length: k }, () => R(-spread, spread)); const s = sum(ds); ds[R(0, k - 1)] += Math.round(s / k) * k - s; if (ds.every(d => Math.abs(d) <= spread + 2) && sum(ds) !== 0 && new Set(ds).size > 2) break; }
+    const s = sum(ds), m = base + s / k, xs = ds.map(d => base + d);
+    return { prompt: 'Average', q: xs.join(', '), ...N(m), long: k > 4 || big,
+      hint: `Don't add these up. Take <b>${base}</b> as the base and add only how far each number is from it.`,
+      ex: ol([`Base ${base}.`, `Differences: ${ds.map(sg).join(', ')}.`, `They add up to ${sg(s)}.`, `${sg(s)} ÷ ${k} = ${sg(s / k)}, so the average is ${base} ${s < 0 ? MINUS : '+'} ${Math.abs(s / k)} = <b>${num(m)}</b>.`]) };
+  };
+  A.even = (o = {}) => {
+    const t = o.t || pick(['list', 'consec', 'sumlist']);
+    if (t === 'sym3') { const m = R(5, 40), d = R(1, 8); const xs = shuffle([m - d, m, m + d]);
+      return { prompt: 'Average', q: xs.join(', '), ...N(m), hint: 'Look for a number with the other two the same distance on either side of it.', ex: ol([`${m - d} and ${m + d} are both ${d} away from ${m}, one below and one above.`, `They balance out, so the average is the middle one: <b>${m}</b>.`]) }; }
+    if (t === 'list') { let k, s, a, last; do { k = R(4, 7); s = R(1, 6); a = R(2, 60); last = a + (k - 1) * s; } while ((a + last) % 2); const xs = Array.from({ length: k }, (_, i) => a + i * s); const m = (a + last) / 2;
+      return { prompt: 'Average', q: xs.join(', '), ...N(m), long: k > 5, hint: `The gap between neighbours is always ${s}. For evenly spaced numbers, average the first and the last.`, ex: ol([`The gap is always ${s}, so the numbers are evenly spaced.`, `(${a} + ${last}) ÷ 2 = ${a + last} ÷ 2 = <b>${m}</b>.`]) }; }
+    if (t === 'sumlist') { let s, a, k, b; do { s = R(2, 5); a = R(2, 30); k = pick([5, 6, 7, 8, 9, 10, 11]); b = a + (k - 1) * s; } while ((k * (a + b)) % 2); const m = (a + b) / 2;
+      return { prompt: 'Sum', q: `${a} + ${a + s} + ${a + 2 * s} + … + ${b}`, ...N(k * m), long: true, hint: `Evenly spaced numbers: sum = how many numbers × the average, and the average is (first + last) ÷ 2.`, ex: ol([`How many numbers: (${b} ${MINUS} ${a}) ÷ ${s} + 1 = ${k}.`, `Average: (${a} + ${b}) ÷ 2 = ${num(m)}.`, `Sum: ${k} × ${num(m)} = <b>${num(k * m)}</b>.`]) }; }
+    const n = pick([3, 5, 7, 9]), a = R(-10, 60), mid = a + (n - 1) / 2, s = n * mid;
+    return { prompt: 'The largest of them is', q: `${n} consecutive integers add up to ${num(s)}`, ...N(a + n - 1), long: true, hint: 'With consecutive numbers the middle one is the average, and the average is the sum ÷ how many.', ex: ol([`The middle number is the average: ${num(s)} ÷ ${n} = ${num(mid)}.`, `There are ${(n - 1) / 2} numbers above it, so the largest is ${num(mid)} + ${(n - 1) / 2} = <b>${num(a + n - 1)}</b>.`]) };
+  };
+  A.missing = (o = {}) => {
+    const k = o.k || R(4, 6), m = o.big ? R(30, 95) : R(8, 40); let xs, miss;
+    do { xs = Array.from({ length: k - 1 }, () => R(m - 9, m + 9)); miss = m * k - sum(xs); } while (miss < 1 || Math.abs(miss - m) > 20 || miss === m);
+    const ds = xs.map(x => x - m), s = sum(ds);
+    return { prompt: `The average of these ${k} numbers is ${m}. Find ?`, q: `${xs.join(', ')}, ?`, ...N(miss), long: true,
+      hint: `Compare each number with the average ${m}. All the differences have to cancel out, so the missing number makes up the rest.`,
+      ex: ol([`Differences from ${m}: ${ds.map(sg).join(', ')}.`, `They add up to ${sg(s)}.`, `The missing number has to bring ${sg(-s)}, so it is ${m} ${-s < 0 ? MINUS : '+'} ${Math.abs(s)} = <b>${miss}</b>.`]) };
+  };
+  A.change = (o = {}) => {
+    const t = o.t || pick(['add', 'find', 'remove']);
+    if (t === 'add') { let n, m, d, x; do { n = R(3, 9); m = R(10, 80); d = R(1, 4) * pick([1, -1]); x = m + d * (n + 1); } while (x < 1);
+      return { prompt: 'New average', q: `${n} numbers average ${m}. Add ${x}`, ...N(m + d), long: true, hint: `See how far ${x} is from the average ${m}, then share that among all ${n + 1} numbers.`, ex: ol([`${x} is ${Math.abs(x - m)} ${x > m ? 'above' : 'below'} the average of ${m}.`, `Now there are ${n + 1} numbers, so each share is ${Math.abs(x - m)} ÷ ${n + 1} = ${Math.abs(d)}.`, `New average: ${m} ${d < 0 ? MINUS : '+'} ${Math.abs(d)} = <b>${m + d}</b>.`]) }; }
+    if (t === 'find') { let n, m, d, x; do { n = R(3, 9); m = R(5, 60); d = R(1, 5) * pick([1, 1, -1]); x = m + d * (n + 1); } while (x < 1);
+      return { prompt: 'Find the added number', q: `${n} numbers average ${m}. Add one more and the average is ${m + d}`, ...N(x), long: true, hint: `The new number sits at the new average, and also has to ${d > 0 ? 'lift' : 'pull down'} each of the ${n} old numbers by ${Math.abs(d)}.`, ex: ol([`The average moved by ${sg(d)} for each of the ${n} old numbers: ${n} × ${par(d)} = ${num(n * d)}.`, `The new number is the new average plus that: ${m + d} ${d < 0 ? MINUS : '+'} ${Math.abs(n * d)} = <b>${x}</b>.`]) }; }
+    let n, m, e, x; do { n = R(4, 9); m = R(10, 60); e = R(1, 4) * pick([1, -1]); x = m + e * (n - 1); } while (x < 1);
+    return { prompt: 'New average', q: `${n} numbers average ${m}. Remove ${x}`, ...N(m - e), long: true, hint: `${x} is ${Math.abs(x - m)} ${x > m ? 'above' : 'below'} the average. Removing it moves the average the other way, shared among the ${n - 1} numbers left.`, ex: ol([`${x} is ${Math.abs(x - m)} ${x > m ? 'above' : 'below'} the average of ${m}.`, `${n - 1} numbers are left, so the share is ${Math.abs(x - m)} ÷ ${n - 1} = ${Math.abs(e)}.`, `Without it the average ${e > 0 ? 'drops' : 'rises'}: ${m} ${e > 0 ? MINUS : '+'} ${Math.abs(e)} = <b>${m - e}</b>.`]) };
+  };
+  A.groups = (o = {}) => {
+    let n1, n2, a, b, T, g;
+    do { n1 = R(1, 9) * (o.big ? 5 : 1); n2 = R(1, 9) * (o.big ? 5 : 1); T = n1 + n2; a = R(5, 90); g = R(2, 30) * pick([1, -1]); b = a + g; } while (n1 === n2 || b < 1 || (g * n2) % T);
+    const shift = g * n2 / T, m = a + shift, words = o.big || Math.random() < .4;
+    const big = n1 > n2 ? a : b;
+    return { prompt: 'Average of all', q: `${n1} ${words ? (n1 === 1 ? 'student' : 'students') : (n1 === 1 ? 'number' : 'numbers')} average ${a}, ${n2} ${words ? (n2 === 1 ? 'student' : 'students') : (n2 === 1 ? 'number' : 'numbers')} average ${b}`, ...N(m), long: true,
+      hint: `The answer is between ${Math.min(a, b)} and ${Math.max(a, b)}, closer to ${big} because that group is bigger. Move from ${a} toward ${b} by the ${b}-group's share of everyone.`,
+      ex: ol([`The gap is ${b} ${MINUS} ${a} = ${num(g)}.`, `The ${b}-group is ${n2} of ${T}, so move ${n2}/${T} of the gap: ${num(g)} × ${n2} ÷ ${T} = ${num(shift)}.`, `${a} ${shift < 0 ? MINUS : '+'} ${Math.abs(shift)} = <b>${num(m)}</b>.`]) };
+  };
   G.avg = L => variant(L, [
-    [1, () => { const m = R(5, 40); const d = R(1, 8); const xs = shuffle([m - d, m, m + d]); return { prompt: 'Average', q: xs.join(', '), ...N(m) }; }],
-    [2, () => { const k = R(4, 5); const m = R(10, 90); let xs; do { xs = Array.from({ length: k - 1 }, () => R(m - 15, m + 15)); xs.push(m * k - xs.reduce((a, b) => a + b, 0)); } while (Math.abs(xs[k - 1] - m) > 18 || xs[k - 1] < 1); return { prompt: 'Average', q: shuffle(xs).join(', '), ...N(m), ex: `Pick a base like ${m} and average the differences from it.` }; }],
-    [3, () => { const k = R(4, 6); const m = R(8, 40); let xs, miss; do { xs = Array.from({ length: k - 1 }, () => R(m - 10, m + 10)); miss = m * k - xs.reduce((a, b) => a + b, 0); } while (miss < 1 || Math.abs(miss - m) > 25); return { prompt: `The average of these ${k} numbers is ${m}. Find ?`, q: `${xs.join(', ')}, ?`, ...N(miss), ex: `Total = ${k} × ${m} = ${k * m}. Subtract the others.`, long: true }; }],
-    [4, () => { const n = pick([3, 5, 7, 9]); const a = R(-10, 60); const s = n * (a + (n - 1) / 2); return { prompt: 'The largest of them is', q: `${n} consecutive integers add up to ${num(s)}`, ...N(a + n - 1), ex: `The middle one is ${num(s)} ÷ ${n} = ${num(a + (n - 1) / 2)}.`, long: true }; }],
-    [5, () => { const n1 = R(2, 6), n2 = R(2, 6), m1 = R(5, 30), m2 = R(5, 30); const t = n1 * m1 + n2 * m2; const v = Q(t, n1 + n2); if (v.d !== 1) return G.avg(4); return { prompt: 'Average of all', q: `${n1} numbers average ${m1}, ${n2} numbers average ${m2}`, ...N(v), ex: `Totals: ${n1 * m1} + ${n2 * m2} = ${t}, divided by ${n1 + n2}.`, long: true }; }],
-    [6, () => { const n = R(3, 9), m = R(5, 40), d = R(1, 5) * pick([1, -1]); const x = (n + 1) * (m + d) - n * m; return { prompt: 'Find the added number', q: `${n} numbers average ${m}. Add one more and the average is ${m + d}`, ...N(x), ex: `New total ${(n + 1) * (m + d)} minus old total ${n * m}.`, long: true }; }],
-    [7, () => { const base = R(9, 99) * 10; const ds = Array.from({ length: 5 }, () => R(-9, 9)); const s = ds.reduce((a, b) => a + b, 0); const fix = Math.round(s / 5) * 5 - s; ds[0] += fix; const xs = ds.map(d => base + d); return { prompt: 'Average', q: xs.join(', '), ...N(base + ds.reduce((a, b) => a + b, 0) / 5), ex: `Average the distances from ${base}.`, long: true }; }],
-    [8, () => { const n = R(4, 9), m = R(10, 40), x = R(1, 60); const t = n * m - x; const v = Q(t, n - 1); return { prompt: 'New average', q: `${n} numbers average ${m}. Remove ${x}`, ...N(v), ex: `Total ${n * m} ${MINUS} ${x} = ${t}, over ${n - 1} numbers.`, long: true }; }],
+    [1, () => A.even({ t: 'sym3' })],
+    [2, () => A.base({ k: R(4, 5) })],
+    [3, () => A.missing()],
+    [4, () => A.even({ t: pick(['consec', 'list', 'sumlist']) })],
+    [5, () => A.groups()],
+    [6, () => A.change({ t: pick(['find', 'add']) })],
+    [7, () => A.base({ big: true, k: 5 })],
+    [8, () => A.change({ t: 'remove' })],
   ]);
+
+  const LESSONS = {
+    avg: [
+      { title: 'Pick a base', sub: 'Add small differences, not big numbers', when: 'A list of numbers that are close to each other.',
+        steps: ['Pick a round number near the middle. That is your base.', 'Write how far each number is from it, with + or ' + MINUS + '.', 'Add those small differences.', 'Divide by how many numbers there are and add the result to the base.'],
+        ex: { prompt: 'Average', q: '87, 92, 95, 88, 93', steps: ['Base 90.', 'Differences: ' + MINUS + '3, +2, +5, ' + MINUS + '2, +3.', 'They add up to +5.', '+5 ÷ 5 = +1, so the average is 90 + 1 = <b>91</b>.'] },
+        why: 'Every number is the base plus its difference, so the average is the base plus the average difference. Any base works. A round one near the middle keeps the differences tiny.',
+        make: i => A.base(i < 3 ? { k: 4 } : i < 5 ? { k: 5 } : { big: true, k: 5 }) },
+      { title: 'Evenly spaced numbers', sub: 'The middle number is the average', when: 'Consecutive numbers, or numbers with the same gap between them.',
+        steps: ['Check that the gap between neighbours is always the same.', 'The average is the middle number, or (first + last) ÷ 2.', 'Need the sum? Sum = average × how many numbers.'],
+        ex: { prompt: 'Average', q: '13, 17, 21, 25, 29', steps: ['The gap is always 4, so the numbers are evenly spaced.', '(13 + 29) ÷ 2 = 21, which is also the middle number.', 'The average is <b>21</b>. The sum would be 21 × 5 = 105.'] },
+        why: 'Pair the first with the last, the second with the second-last, and so on. Every pair has the same average, so the whole list has it too.',
+        make: i => A.even({ t: ['sym3', 'list', 'list', 'consec', 'sumlist', 'consec'][i % 6] }) },
+      { title: 'The missing number', sub: 'Balance the differences around the average', when: 'You know the average and every number but one.',
+        steps: ['Compare each known number with the average, as + or ' + MINUS + '.', 'Add those differences.', 'The missing number has to cancel them, so flip the sign and add it to the average.'],
+        ex: { prompt: 'The average of these 5 numbers is 20. Find ?', q: '18, 25, 17, 22, ?', steps: ['Differences from 20: ' + MINUS + '2, +5, ' + MINUS + '3, +2.', 'They add up to +2.', 'The missing number has to bring ' + MINUS + '2, so it is 20 ' + MINUS + ' 2 = <b>18</b>.'] },
+        why: 'Around the average, the differences always add up to zero. Totals work too (5 × 20 = 100, minus the four you know), but the differences keep the numbers small.',
+        make: i => A.missing(i < 3 ? { k: 4 } : { k: R(5, 6), big: i > 4 }) },
+      { title: 'Add or remove a number', sub: 'Share the difference among everyone', when: 'The average changes because one number joins or leaves.',
+        steps: ['Adding: see how far the new number is from the old average, divide by the new count, and move the average by that.', 'Finding the added number: it is the new average plus the rise for each old number.', 'Removing: divide its distance from the average by how many are left, and move the average the other way.'],
+        ex: { prompt: 'New average', q: '9 numbers average 70. Add 90', steps: ['90 is 20 above the average of 70.', 'Now there are 10 numbers, so each share is 20 ÷ 10 = 2.', 'New average: 70 + 2 = <b>72</b>.'] },
+        why: 'The extra that the new number brings above the average gets spread over all the numbers, itself included.',
+        make: i => A.change({ t: ['add', 'add', 'find', 'remove', 'find', 'remove'][i % 6] }) },
+      { title: 'Two groups', sub: 'Weighted averages without big totals', when: 'Two groups with different sizes and different averages.',
+        steps: ['The answer is between the two averages, closer to the bigger group.', 'Find the gap between the two averages.', 'Start at one average and move toward the other by the other group\'s share of everyone.'],
+        ex: { prompt: 'Average of all', q: '30 students average 60, 10 students average 80', steps: ['The gap is 80 ' + MINUS + ' 60 = 20.', 'The 80-group is 10 of 40 students, a quarter.', 'Move a quarter of the gap from 60: 60 + 5 = <b>65</b>.'] },
+        why: 'With totals it is (30 × 60 + 10 × 80) ÷ 40 = 2600 ÷ 40 = 65. The share method gets the same answer with small numbers.',
+        make: i => A.groups({ big: i > 3 }) },
+    ],
+  };
+  const lessonQ = (id, li, i) => { const p = LESSONS[id][li].make(i); p.skill = id; p.level = 1; if (p.ex == null) p.ex = ''; if (p.prompt == null) p.prompt = 'Calculate'; return p; };
+  const lessonEx = (id, li) => lessonQ(id, li, R(0, 5));
 
   const cmpQ = (items, prompt = 'Which is largest?', ex = '') => {
     const vs = items.map(i => i.v);
@@ -597,17 +740,18 @@ window.QM = (() => {
     const t = typeof p.ans === 'object' ? p.ans.n / p.ans.d : p.ans;
     return Math.abs(v - t) <= 1e-9 * Math.max(1, Math.abs(t)) + 1e-12;
   };
-  return { SK, TIPS, gen, parse, check, qt };
+  return { SK, TIPS, gen, parse, check, qt, LESSONS, lessonQ, lessonEx };
 })();
 </script>
 
 <script>
 {
-const { SK, TIPS, gen, check } = window.QM;
+const { SK, TIPS, gen, check, LESSONS, lessonQ, lessonEx } = window.QM;
+const LESSON_N = 6;
 const $ = id => document.getElementById(id);
 const KEY = 'qm.v1';
 const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
-const fresh = () => ({ v: 1, sk: {}, days: {}, best: {}, miss: [], off: [], set: { vib: true, auto: true, len: 10 }, updated: 0 });
+const fresh = () => ({ v: 1, sk: {}, days: {}, best: {}, miss: [], off: [], learn: {}, set: { vib: true, auto: true, len: 10 }, updated: 0 });
 let st = fresh();
 try { const raw = localStorage.getItem(KEY); if (raw) st = Object.assign(fresh(), JSON.parse(raw)); } catch (e) {}
 const skState = id => st.sk[id] || (st.sk[id] = { r: 1.5, n: 0, c: 0, t: 0 });
@@ -740,7 +884,7 @@ const pickLevel = id => {
   const r = skState(id).r; const j = Math.random(); return Math.floor(r) + (j < .2 ? -1 : j > .85 ? 1 : 0);
 };
 const start = (mode, opt = {}) => {
-  cur = { mode, only: opt.only || null, hist: [], dur: opt.dur || 0, t0: performance.now(), startR: {}, inp: '', locked: false };
+  cur = { mode, only: opt.only || null, lesson: opt.lesson || null, total: opt.lesson ? LESSON_N : 0, hist: [], dur: opt.dur || 0, t0: performance.now(), startR: {}, inp: '', locked: false };
   SK.forEach(s => cur.startR[s.id] = skState(s.id).r);
   show('play');
   $('clock').textContent = cur.dur ? fmtT(cur.dur) : '';
@@ -751,6 +895,7 @@ const onTick = () => {
   if (!cur.mode) return;
   const now = performance.now();
   if (cur.dur) { const left = cur.dur - (now - cur.t0); $('clock').textContent = fmtT(left); if (left <= 0) { if (cur.mode === 'sprint' || !cur.locked) return end(); cur.overtime = true; } }
+  else if (cur.mode === 'lesson') { $('clock').textContent = `${Math.min(cur.hist.length + (cur.locked ? 0 : 1), cur.total)} of ${cur.total}`; return; }
   else $('clock').textContent = fmtT(now - cur.t0);
   if (cur.p && !cur.locked) { const T = target(cur.p.skill, cur.p.level); const f = (now - cur.qt) / T; const bar = $('tbar'); bar.style.width = Math.min(100, f * 100) + '%'; bar.classList.toggle('late', f > 1); }
 };
@@ -762,12 +907,15 @@ const next = () => {
   if (cur.overtime && cur.mode !== 'sprint') return end();
   if (cur.mode === 'review' && !st.miss.length && cur.hist.length) return end();
   if (cur.mode === 'review' && cur.hist.length >= 15) return end();
-  const id = pickSkill(); const L = pickLevel(id);
-  let p; for (let i = 0; i < 5; i++) { try { p = gen(id, L); if (p && p.q != null) break; } catch (e) { p = null; } }
+  if (cur.mode === 'lesson' && cur.hist.length >= cur.total) return end();
+  const id = cur.lesson ? cur.lesson.id : pickSkill(); const L = cur.lesson ? 1 : pickLevel(id);
+  let p; for (let i = 0; i < 5; i++) { try { p = cur.lesson ? lessonQ(id, cur.lesson.i, cur.hist.length) : gen(id, L); if (p && p.q != null) break; } catch (e) { p = null; } }
   if (!p) p = gen('add', 1);
   cur.p = p; cur.inp = ''; cur.locked = false; cur.qt = performance.now();
   const s = SK.find(k => k.id === p.skill);
-  $('tSkill').textContent = s.name; $('tLevel').textContent = p.level;
+  $('tSkill').textContent = cur.lesson ? LESSONS[cur.lesson.id][cur.lesson.i].title : s.name; $('tLevel').textContent = p.level; $('tLvW').style.display = cur.lesson ? 'none' : '';
+  cur.hinted = false; $('b-trick').style.display = cur.mode === 'sprint' ? 'none' : '';
+  if (cur.mode === 'lesson') $('clock').textContent = `${cur.hist.length + 1} of ${cur.total}`;
   $('prompt').textContent = p.prompt;
   const qel = $('q'); qel.innerHTML = p.q || '';
   qel.classList.toggle('long', !!p.long || (p.q || '').replace(/<[^>]+>/g, '').length > 22);
@@ -804,11 +952,13 @@ const record = ok => {
   const k = skState(p.skill); const T = target(p.skill, p.level);
   const step = k.n < 15 ? .5 : .28;
   k.n++;
-  if (ok) { k.c++; k.t += dt; if (p.level >= Math.floor(k.r)) k.r += step * (dt < T ? 1 : dt < 2 * T ? .45 : .1); else k.r += step * .15; }
-  else { k.r -= step * 1.1; st.miss.push({ s: p.skill, l: p.level }); if (st.miss.length > 40) st.miss.shift(); }
+  const r0 = k.r, hs = cur.hinted ? .3 : 1;
+  if (ok) { k.c++; k.t += dt; if (p.level >= Math.floor(k.r)) k.r += step * hs * (dt < T ? 1 : dt < 2 * T ? .45 : .1); else k.r += step * .15 * hs; }
+  else { k.r -= step * 1.1; if (cur.mode !== 'lesson') { st.miss.push({ s: p.skill, l: p.level }); if (st.miss.length > 40) st.miss.shift(); } }
   if (ok && cur.mode === 'review') { const i = st.miss.findIndex(m => m.s === p.skill && m.l <= p.level); if (i >= 0) st.miss.splice(i, 1); }
   const s = SK.find(x => x.id === p.skill);
   k.r = Math.max(1, Math.min(s.max + .99, k.r));
+  if (cur.mode === 'lesson') k.r = r0;
   const d = st.days[today()] || (st.days[today()] = { n: 0, c: 0, ms: 0 });
   d.n++; if (ok) d.c++; d.ms += Math.min(dt, 60000);
   cur.hist.push({ skill: p.skill, level: p.level, ok, dt });
@@ -830,10 +980,15 @@ const choose = i => {
 };
 const after = ok => {
   $('score').textContent = `${cur.hist.filter(h => h.ok).length} / ${cur.hist.length}`;
+  $('b-trick').style.display = 'none';
+  if (ok && cur.mode === 'lesson') { buzz(15); $('q').classList.remove('flash-ok'); void $('q').offsetWidth; $('q').classList.add('flash-ok'); $('fb').innerHTML = `<div class="card good"><div class="h">Right</div><div class="x">${cur.p.ex}</div></div>`; return addNext(); }
   if (ok) { buzz(15); $('q').classList.remove('flash-ok'); void $('q').offsetWidth; $('q').classList.add('flash-ok'); later(380); return; }
   buzz([40, 60, 40]);
   if (cur.mode === 'sprint') { $('fb').innerHTML = `<div class="card"><div class="a">= ${cur.p.show}${cur.p.suffix || ''}</div></div>`; later(1300); return; }
   $('fb').innerHTML = fbCard(cur.p);
+  addNext();
+};
+const addNext = () => {
   $('inputArea').insertAdjacentHTML('beforeend', `<button class="nextbtn" id="b-next">Next</button>`);
   if (cur.p.kind === 'num') { const pad = document.querySelector('#inputArea .pad'); if (pad) pad.style.display = 'none'; }
   $('b-next').focus({ preventScroll: true });
@@ -845,10 +1000,19 @@ const end = () => {
   let title = 'Session done', big = `${ok}<span style="font-size:24px"> / ${n}</span>`, sub = `${n ? Math.round(ok / n * 100) : 0}% right in ${fmtT(ms)}`;
   if (c.mode === 'sprint') { const key = 'sprint' + (c.dur / 1000) + (c.only || 'mix'); const prev = st.best[key] || 0; if (ok > prev) { st.best[key] = ok; save(); } title = `${c.dur / 1000}-second sprint`; big = `${ok}`; sub = ok > prev && prev ? `New best. Old best was ${prev}.` : ok > prev ? 'Your first best score.' : `Best is ${prev}.`; }
   if (c.mode === 'review') title = 'Mistakes review';
+  if (c.mode === 'lesson') {
+    const { id, i } = c.lesson; const m = st.learn[id] || (st.learn[id] = {}); const prev = m[i];
+    if (n >= c.total) { m[i] = { best: Math.max(ok, prev ? prev.best : 0) }; save(); }
+    title = `Lesson ${i + 1}: ${LESSONS[id][i].title}`;
+    sub = n < c.total ? 'Stopped early. Finish all 6 to complete the lesson.' : ok >= 5 ? (i + 1 >= LESSONS[id].length ? 'You finished every averages lesson. Time to practise them mixed.' : 'You have this one. On to the next.') : ok >= PASS ? 'Good. Move on, or try once more to lock it in.' : ok >= 2 ? `Getting there. ${PASS} of 6 completes the lesson.` : 'Read the steps again, then try once more.';
+  }
   const by = {}; c.hist.forEach(h => { (by[h.skill] = by[h.skill] || { n: 0, c: 0, t: 0 }); by[h.skill].n++; if (h.ok) { by[h.skill].c++; by[h.skill].t += h.dt; } });
   const rows = Object.entries(by).sort((a, b) => b[1].n - a[1].n).map(([id, v]) => { const s = SK.find(x => x.id === id); const d = Math.floor(skState(id).r) - Math.floor(c.startR[id]); return `<div class="r"><b>${s.name}</b><span class="${d > 0 ? 'up' : d < 0 ? 'down' : 'small'}">${d > 0 ? 'level ' + Math.floor(skState(id).r) + ' ↑' : d < 0 ? 'level ' + Math.floor(skState(id).r) + ' ↓' : 'level ' + Math.floor(skState(id).r)}</span><span class="d">${v.c} of ${v.n} right${v.c ? ' · ' + (v.t / v.c / 1000).toFixed(1) + 's each' : ''}</span></div>`; }).join('');
   $('sumTitle').textContent = title;
-  $('sumBody').innerHTML = `<div class="bigstat"><b>${big}</b><span style="font-weight:700">${sub}</span></div>${rows ? `<div class="rows">${rows}</div>` : '<p class="muted">No answers this time.</p>'}`;
+  $('sumBody').innerHTML = `<div class="bigstat"><b>${big}</b><span style="font-weight:700">${sub}</span></div>${c.mode === 'lesson' ? '' : rows ? `<div class="rows">${rows}</div>` : '<p class="muted">No answers this time.</p>'}`;
+  const last = c.mode === 'lesson' && c.lesson.i + 1 >= LESSONS[c.lesson.id].length;
+  $('b-home').textContent = c.mode === 'lesson' ? 'Lessons' : 'Home';
+  $('b-again').textContent = c.mode !== 'lesson' ? 'Again' : c.hist.length < c.total || c.hist.filter(h => h.ok).length < PASS ? 'Try again' : last ? 'Practise' : 'Next lesson';
   lastStart = c;
   show('sum');
 };
@@ -856,6 +1020,42 @@ let lastStart = null;
 
 // ---------- skills / stats / settings ----------
 let skMode = 'practice';
+// ---------- learn ----------
+let curCourse = 'avg', curL = null;
+const INTRO = { avg: 'Five techniques that turn long additions into small ones. Go in order. Each lesson is a few steps, one worked example and 6 questions with a hint before you answer.' };
+const PASS = 4;
+const passed = (id, i) => { const m = (st.learn[id] || {})[i]; return !!m && m.best >= PASS; };
+const doneN = id => LESSONS[id].filter((_, i) => passed(id, i)).length;
+const renderLearn = () => {
+  const ids = Object.keys(LESSONS);
+  $('learnBody').innerHTML = `<h1>Learn the tricks</h1><p class="muted">One technique at a time: the steps, a worked example, then practice with a hint you can open before answering.</p>` +
+    ids.map(id => { const s = SK.find(x => x.id === id), L = LESSONS[id], d = doneN(id); return `<button class="course" data-course="${id}"><div class="deco">Σ</div><div class="ct"><b>${s.name}</b><span class="he" lang="he" dir="rtl">${s.he}</span></div><div class="cs">${L.length} lessons · ${d} done</div><div class="bar"><i style="width:${d / L.length * 100}%"></i></div><div class="cgo">${!d ? 'Start' : d >= L.length ? 'Review' : 'Continue'}</div></button>`; }).join('') +
+    `<h2>Tips for the other skills</h2><p class="small" style="margin:-4px 0 10px">In any drill you can also tap Show trick before you answer.</p>` +
+    SK.filter(s => !LESSONS[s.id]).map(s => `<button class="sk" data-tip="${s.id}"><div><span class="nm">${s.name}</span><span class="he" lang="he" dir="rtl">${s.he}</span></div><div class="lv small">Tips</div></button>`).join('');
+};
+const renderCourse = id => {
+  curCourse = id; const s = SK.find(x => x.id === id), L = LESSONS[id], m = st.learn[id] || {};
+  const nx = L.findIndex((_, i) => !passed(id, i));
+  $('courseTitle').textContent = s.name;
+  $('courseBody').innerHTML = `<p class="muted" style="margin:4px 0 14px">${INTRO[id] || ''}</p>` + L.map((l, i) => `<button class="lesson${passed(id, i) ? ' done' : i === nx ? ' next' : ''}" data-lesson="${i}"><span class="ln">${passed(id, i) ? '✓' : i + 1}</span><span><b>${l.title}</b><span class="ls">${l.sub}</span></span><span class="lb">${m[i] ? 'best ' + m[i].best + '/' + LESSON_N : ''}</span></button>`).join('') +
+    `<button class="nextbtn" data-practice="${id}" style="margin-top:12px">Practise ${s.name.toLowerCase()}</button><p class="small" style="margin-top:8px">Mixed questions at your level, with the trick a tap away.</p>`;
+};
+const wkSteps = ex => [...String(ex).matchAll(/<li>([\s\S]*?)<\/li>/g)].map(x => x[1]);
+const renderEx = () => {
+  const e = curL.ex, done = curL.shown >= e.steps.length;
+  $('exCard').innerHTML = `<div class="exp">${e.prompt}</div><div class="exq">${e.q}</div><ol class="exs">${e.steps.map((x, j) => `<li class="${j < curL.shown ? 'on' : ''}">${x}</li>`).join('')}</ol><button class="btn2" id="${done ? 'b-exnew' : 'b-exnext'}">${done ? 'Another example' : curL.shown ? 'Next step' : 'Show the first step'}</button>`;
+};
+const openLesson = (id, i) => {
+  curCourse = id; const L = LESSONS[id], l = L[i];
+  curL = { id, i, ex: l.ex, shown: 0 };
+  $('lessonTitle').textContent = `Lesson ${i + 1} of ${L.length}`;
+  $('lessonBody').innerHTML = `<h1 style="font-size:clamp(28px,7.5vw,36px)">${l.title}</h1><p class="muted">${l.sub}</p>
+    <div class="tip" style="margin-top:14px"><b>When to use it</b><span class="muted">${l.when}</span></div>
+    <h2>How</h2><ol class="steps">${l.steps.map(x => `<li>${x}</li>`).join('')}</ol>
+    <h2>Worked example</h2><div class="excard" id="exCard"></div>
+    ${l.why ? `<details class="why"><summary>Why it works</summary><p>${l.why}</p></details>` : ''}`;
+  renderEx(); show('lesson'); const sc = document.querySelector('#v-lesson .scrollv'); if (sc) sc.scrollTop = 0;
+};
 const renderSkills = () => {
   $('skTitle').textContent = skMode === 'practice' ? 'Practise a skill' : skMode === 'sprint' ? 'Sprint: pick a skill' : 'Skills in the mix';
   $('skHelp').textContent = skMode === 'toggle' ? 'Switch off anything you want to leave out of mixed sessions and sprints.' : 'Tap a skill to start. The switch sets whether it shows up in mixed sessions.';
@@ -880,6 +1080,8 @@ document.addEventListener('click', e => {
   if (t.id === 'b-next') return next();
   if (t.dataset.tog) { const id = t.dataset.tog; st.off = st.off.includes(id) ? st.off.filter(x => x !== id) : st.off.concat(id); if (st.off.length >= SK.length) st.off = st.off.filter(x => x !== id); save(); renderSkills(); return; }
   if (t.dataset.tip) return openTip(t.dataset.tip);
+  if (t.dataset.course) { renderCourse(t.dataset.course); return show('course'); }
+  if (t.dataset.lesson != null) return openLesson(curCourse, +t.dataset.lesson);
   if (t.dataset.close != null) return $('sheet').classList.remove('on');
   if (t.dataset.practice) { $('sheet').classList.remove('on'); return start('practice', { only: t.dataset.practice }); }
   if (t.dataset.sk) {
@@ -898,8 +1100,15 @@ document.addEventListener('click', e => {
     case 'b-skills2': skMode = 'toggle'; renderSkills(); return show('skills');
     case 'b-review': return st.miss.length ? start('review') : null;
     case 'b-end': return end();
-    case 'b-home': renderHome(); return show('home');
-    case 'b-again': { const c = lastStart; if (!c) return; return start(c.mode, { dur: c.dur, only: c.only }); }
+    case 'b-home': if (lastStart && lastStart.mode === 'lesson') { renderCourse(lastStart.lesson.id); return show('course'); } renderHome(); return show('home');
+    case 'b-learn': renderLearn(); return show('learn');
+    case 'b-courseback': renderLearn(); return show('learn');
+    case 'b-lessonback': renderCourse(curCourse); return show('course');
+    case 'b-exnext': curL.shown++; return renderEx();
+    case 'b-exnew': { const p = lessonEx(curL.id, curL.i); curL.ex = { prompt: p.prompt, q: p.q, steps: wkSteps(p.ex) }; curL.shown = 0; return renderEx(); }
+    case 'b-try': return start('lesson', { lesson: { id: curL.id, i: curL.i } });
+    case 'b-trick': { const p = cur.p; if (!cur.mode || !p || cur.locked) return; cur.hinted = true; $('fb').innerHTML = `<div class="card hint"><div class="h">Trick</div><div class="x">${p.hint || `<ul style="margin:0;padding-left:20px">${TIPS[p.skill].map(x => `<li>${x}</li>`).join('')}</ul>`}</div></div>`; $('b-trick').style.display = 'none'; return; }
+    case 'b-again': { const c = lastStart; if (!c) return; if (c.mode === 'lesson') { const { id, i } = c.lesson; const again = c.hist.length < c.total || c.hist.filter(h => h.ok).length < PASS; if (again) return start('lesson', { lesson: c.lesson }); if (i + 1 < LESSONS[id].length) return openLesson(id, i + 1); return start('practice', { only: id }); } return start(c.mode, { dur: c.dur, only: c.only }); }
     case 'b-stats': renderStats(); return show('stats');
     case 'b-set': renderSet(); $('resetConfirm').style.display = 'none'; $('bkNote').textContent = ''; $('lnNote').textContent = ''; return show('set');
     case 't-vib': st.set.vib = !st.set.vib; save(); return renderSet();
@@ -929,7 +1138,7 @@ if (/^#p=/.test(location.hash)) { const code = location.hash.slice(3); try { his
 }
 </script>
 <script>
-if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+if ('serviceWorker' in navigator) { const had = !!navigator.serviceWorker.controller; navigator.serviceWorker.addEventListener('controllerchange', () => { if (had && !window.__qmReloaded) { window.__qmReloaded = true; location.reload(); } }); window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {})); }
 try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) {}
 { const n = document.getElementById('dataNote'); if (n) n.textContent = 'Progress is saved on this phone, and it works with no internet. Keep a backup code in case you clear the browser or change phones.'; }
 </script>
